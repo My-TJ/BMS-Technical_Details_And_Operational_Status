@@ -2,43 +2,71 @@ from rich.console import Console
 from rich import print
 
 console = Console()
-def addTD():
-    pass
 
-def viewTD():
-    pass
+"""
+Classes proposed:
+ - Bus
+ - Operational Status
+ - Technical Details
+ - Maintenance
+ - Bus Manager
+ """
 
-def search_for_bus():
-    pass
+class Bus:
+    def __init__(self) -> None:
+        pass
 
-def updateTD():
-    pass
+class TechnicalDetails:
+    def __init__(self) -> None:
+        pass
 
-def updateOS():
-    pass
+    def addTD(self):
+        pass
 
-def record_maintenance_record():
-    pass
+    def viewTD(self):
+        pass
+    
+    def updateTD(self):
+        pass
 
-def view_maintenance_history():
-    pass
+class BusManager:
+    def __init__(self) -> None:
+        pass
 
-def view_buses():
-    pass
+    def search_for_bus(self):
+        pass
 
-def view_maintenance_record():
-    pass
+    def view_buses(self):
+        pass
+
+class MaintenanceRecord:
+    def __init__(self) -> None:
+        pass
+
+    def record_maintenance(self):
+        pass
+    
+    def view_maintenance_record(self):
+        pass
+    
+    def view_maintenance_history(self):
+        pass
+
+    def updateOS(self):
+        pass
 
 
-menu = {"Add Bus Technical Details": addTD,
-        "View Bus Technical Details": viewTD,
-        "Search For A Bus": search_for_bus,
-        "Update Bus Technical Details":updateTD,
-        "Update Operational Status": updateOS,
-        "Record Maintenance/Repairs": record_maintenance_record,
-        "View Maintenance History": view_maintenance_history,
-        "View All Buses": view_buses,
-        "View All Maintenance Records": view_maintenance_record,
-        "Exit":exit}
+
+
+menu = ["Add Bus Technical Details",
+        "View Bus Technical Details",
+        "Search For A Bus",
+        "Update Bus Technical Details",
+        "Update Operational Status",
+        "Record Maintenance/Repairs",
+        "View Maintenance History",
+        "View All Buses",
+        "View All Maintenance Records",
+        "Exit"]
 
 
