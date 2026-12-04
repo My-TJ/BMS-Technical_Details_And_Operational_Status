@@ -70,3 +70,15 @@ menu = ["Add Bus Technical Details",
         "Exit"]
 
 
+"""
+Operational Workflow:
+
+ - start app
+ - Display main menu
+ - User selects an operation
+ - system processes the request
+ - Display result or confirmation
+ - Return to main menu
+ - Exit when selected
+
+"""
