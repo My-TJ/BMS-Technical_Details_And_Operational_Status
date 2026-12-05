@@ -3,14 +3,22 @@ public class Dog{
     private int age;
 
     // getter: Let other classes READ the value
-    public getName(){
-        return name
+    public String getName(){
+        return name;
     }
-    public getAge(){
-        return age
+    public int getAge(){
+        return age;
     }
 
     //setters: Let other classes CHANGE the value with control
+    public void setName(String name){
+        this.name = name;
+    }
+    public void setAge(int age){
+        if(age >= 0){
+            this.age = age;
+        }
+    }
 
     public Dog(String name, int age){
         this.name = name;
