@@ -1,0 +1,5 @@
+#Compiled java code
+*.class
+
+#zip folder
+*.zip

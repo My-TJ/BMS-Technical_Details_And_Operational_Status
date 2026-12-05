@@ -1,7 +1,4 @@
-from rich.console import Console
 from rich import print
-
-console = Console()
 
 """
 Classes proposed:
