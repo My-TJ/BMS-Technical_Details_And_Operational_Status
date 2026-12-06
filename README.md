@@ -26,6 +26,9 @@ history.
 ``` text
 .
 ├── README.md
+├── BusManagementGroup2.jar
+├── doc/
+├── run.bat
 ├── run.sh
 ├── src/
 │   └── com/
@@ -35,6 +38,7 @@ history.
 │               └── group2/
 │                   ├── Bus.java
 │                   ├── BusManager.java
+│                   ├── MaintenanceRecord.java
 │                   └── Main.java
 └── .gitignore
 ```
@@ -77,7 +81,7 @@ replaced parts, downtime, and information source.
 
 ## Running the Application
 
-From the repository root, make the script executable and run it:
+On macOS/Linux, run the launcher from the repository root:
 
 ``` bash
 chmod +x run.sh
@@ -88,6 +92,10 @@ The `run.sh` script compiles the Java source files into the generated
 `build/` directory and then launches the `Main` class. You do not need
 to enter the compilation and execution commands manually when using the
 script.
+
+On Windows, double-click `run.bat` or run it from the repository root.
+It launches `BusManagementGroup2.jar` and pauses after the application
+exits.
 
 ## Manual Compilation and Execution (Alternative)
 
