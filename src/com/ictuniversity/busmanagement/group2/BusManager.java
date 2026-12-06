@@ -52,7 +52,7 @@ public class BusManager {
     }
 
     /**
-     * Option 2 & 3 : Recherche et affiche la fiche technique d'un bus specifique.
+     * Option 2 &amp; 3 : Recherche et affiche la fiche technique d'un bus specifique.
      *
      * @param busId Identifiant du bus a afficher
      */
