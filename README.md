@@ -7,38 +7,41 @@ history.
 
 ## Features
 
--   Add bus records with technical information
--   Search buses by ID, case-insensitively
--   View and update technical specifications
+-   Add bus records with technical information.
+-   Search buses by ID, case-insensitively.
+-   View and update technical specifications.
 -   Update operational status:
     -   In Service
     -   Out of Service
     -   Under Maintenance/Repair
--   Record maintenance and repair events
--   View maintenance history for a bus
--   View all buses and maintenance records
--   Prevent duplicate bus IDs
--   Validate required fields and retain data in memory while running
+-   Record maintenance and repair events.
+-   View maintenance history for a bus.
+-   View all buses and maintenance records.
+-   Prevent duplicate bus IDs.
+-   Validate required fields.
+-   Retain data in memory while the application is running.
 
 ## Project Structure
 
 ``` text
 .
 ├── README.md
-├── src
-│   └── com
-│       └── ictuniversity
-│           └── busmanagement
-│               ├── Maintenance...
-│               └── group2
+├── run.sh
+├── src/
+│   └── com/
+│       └── ictuniversity/
+│           └── busmanagement/
+│               ├── ...
+│               └── group2/
 │                   ├── Bus.java
 │                   ├── BusManager.java
 │                   └── Main.java
 └── .gitignore
 ```
 
-*Note: Some directory names are cut off at the right edge of the screen
-recording.*
+The source tree above retains the package layout shown in the project
+documentation. The `build/` directory is generated when the application
+is compiled; it does not need to be present in the repository.
 
 ## Classes
 
@@ -48,23 +51,15 @@ Provides the text-based menu and handles user input.
 
 ### `Bus`
 
-Stores:
-
--   Bus ID
--   Fuel type
--   Engine details
--   Engine power
--   Fuel consumption
--   Information source
--   Verification date
--   Operational status
--   Reason for unavailability
+Stores the bus ID, fuel type, engine details, engine power, fuel
+consumption, information source, verification date, operational status,
+and reason for unavailability.
 
 New buses initially have the status **In Service**.
 
 ### `BusManager`
 
-Uses ArrayList collections to add and search buses, update records,
+Uses `ArrayList` collections to add and search buses, update records,
 manage operational status, record maintenance, and display data.
 
 ### `MaintenanceRecord`
@@ -74,46 +69,68 @@ replaced parts, downtime, and information source.
 
 ## Requirements
 
--   Java Development Kit (JDK) 8 or newer
--   A terminal or console
--   No external libraries or database
+-   Java Development Kit (**JDK 8 or newer**).
+-   A terminal or console.
+-   Both `javac` and `java` must be available through the system's
+    `PATH`.
+-   No external libraries or database are required.
 
-## Run the Application
+## Running the Application
 
-From the repository root:
+From the repository root, make the script executable and run it:
 
 ``` bash
-javac src/com/ictuniversity/bus...
-java -cp src com.ictuniversity...
+chmod +x run.sh
+./run.sh
 ```
 
-*Note: The right-hand portions of both commands are cut off in the
-recording, so their complete forms cannot be reliably recovered.*
+The `run.sh` script compiles the Java source files into the generated
+`build/` directory and then launches the `Main` class. You do not need
+to enter the compilation and execution commands manually when using the
+script.
+
+## Manual Compilation and Execution (Alternative)
+
+If you prefer to compile and run the application manually, use the
+following commands from the repository root:
+
+``` bash
+mkdir -p build
+find src -name "*.java" -print0 | xargs -0 javac -d build
+java -cp build com.ictuniversity.busmanagement.group2.Main
+```
+
+The final command uses the fully qualified name corresponding to the
+`Main.java` package path shown above.
 
 ## Main Menu
 
-``` text
-1. Add Bus Technical Details
-2. View Bus Technical Details
-3. Search for a Bus
-4. Update Bus Technical Details
-5. Update Operational Status
-6. Record Maintenance/Repairs
-7. View Maintenance History
-8. View All Buses
-9. View All Maintenance Records
+1.  Add Bus Technical Details
+2.  View Bus Technical Details
+3.  Search for a Bus
+4.  Update Bus Technical Details
+5.  Update Operational Status
+6.  Record Maintenance/Repairs
+7.  View Maintenance History
+8.  View All Buses
+9.  View All Maintenance Records
 10. Exit
-```
 
 ## Usage Notes
 
 -   Add a bus before recording its maintenance.
 -   Bus IDs must be unique.
--   Empty fields are rejected; use Pending confirmation for unavailable
-    information.
--   Enter verification and maintenance dates as DD/MM/YYYY.
--   Data is not persistent and is cleared when the application exits.
+-   Empty fields are rejected; use `Pending confirmation` for
+    unavailable information.
+-   Enter verification and maintenance dates as `DD/MM/YYYY`.
+-   Data is stored in memory only and is cleared when the application
+    exits. The application does not currently use a database or
+    persistent storage.
+-   The `build/` directory is generated during compilation and should
+    not be committed to the repository. Add `/build/` to `.gitignore` to
+    exclude it from Git tracking.
 
 ## Author
 
-Groupe 2 -- ICT University
+Group 2 -- ICT University
+
