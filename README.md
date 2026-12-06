@@ -1,87 +1,98 @@
-#
-BMS – Technical Details and Operational Status
+# BMS -- Technical Details and Operational Status
 
-A console-based Java application for the ICT University Bus Management System (BMS). This project is the Group 2 module responsible for bus technical specifications, operational status, and maintenance history.
+A console-based Java application for the **ICT University Bus Management
+System (BMS)**. This project is the **Group 2** module responsible for
+bus technical specifications, operational status, and maintenance
+history.
 
-Features
+## Features
 
-- Add bus records with technical information
-- Search buses by ID, case-insensitively
-- View and update technical specifications
-- Update operational status:
-  - In Service
-  - Out of Service
-  - Under Maintenance/Repair
-- Record maintenance and repair events
-- View maintenance history for a bus
-- View all buses and maintenance records
-- Prevent duplicate bus IDs
-- Validate required fields and retain data in memory while running
+-   Add bus records with technical information
+-   Search buses by ID, case-insensitively
+-   View and update technical specifications
+-   Update operational status:
+    -   In Service
+    -   Out of Service
+    -   Under Maintenance/Repair
+-   Record maintenance and repair events
+-   View maintenance history for a bus
+-   View all buses and maintenance records
+-   Prevent duplicate bus IDs
+-   Validate required fields and retain data in memory while running
 
-Project Structure
+## Project Structure
 
+``` text
 .
 ├── README.md
 ├── src
 │   └── com
 │       └── ictuniversity
 │           └── busmanagement
-│               ├── Maintenance... 
+│               ├── Maintenance...
 │               └── group2
 │                   ├── Bus.java
 │                   ├── BusManager.java
 │                   └── Main.java
 └── .gitignore
+```
 
-Note: Some directory names are cut off at the right edge of the screen recording.
+*Note: Some directory names are cut off at the right edge of the screen
+recording.*
 
-Classes
+## Classes
 
-"Main"
+### `Main`
 
 Provides the text-based menu and handles user input.
 
-"Bus"
+### `Bus`
 
 Stores:
 
-- Bus ID
-- Fuel type
-- Engine details
-- Engine power
-- Fuel consumption
-- Information source
-- Verification date
-- Operational status
-- Reason for unavailability
+-   Bus ID
+-   Fuel type
+-   Engine details
+-   Engine power
+-   Fuel consumption
+-   Information source
+-   Verification date
+-   Operational status
+-   Reason for unavailability
 
-New buses initially have the status In Service.
+New buses initially have the status **In Service**.
 
-"BusManager"
+### `BusManager`
 
-Uses ArrayList collections to add and search buses, update records, manage operational status, record maintenance, and display data.
+Uses ArrayList collections to add and search buses, update records,
+manage operational status, record maintenance, and display data.
 
-"MaintenanceRecord"
+### `MaintenanceRecord`
 
-Stores the bus ID, maintenance date and type, repair description, replaced parts, downtime, and information source.
+Stores the bus ID, maintenance date and type, repair description,
+replaced parts, downtime, and information source.
 
-Requirements
+## Requirements
 
-- Java Development Kit (JDK) 8 or newer
-- A terminal or console
-- No external libraries or database
+-   Java Development Kit (JDK) 8 or newer
+-   A terminal or console
+-   No external libraries or database
 
-Run the Application
+## Run the Application
 
 From the repository root:
 
+``` bash
 javac src/com/ictuniversity/bus...
 java -cp src com.ictuniversity...
+```
 
-Note: The right-hand portions of both commands are cut off in the recording, so their complete forms cannot be reliably recovered.
+*Note: The right-hand portions of both commands are cut off in the
+recording, so their complete forms cannot be reliably recovered.*
 
-Main Menu
+## Main Menu
 
+``` text
 1. Add Bus Technical Details
 2. View Bus Technical Details
 3. Search for a Bus
@@ -92,15 +103,17 @@ Main Menu
 8. View All Buses
 9. View All Maintenance Records
 10. Exit
+```
 
-Usage Notes
+## Usage Notes
 
-- Add a bus before recording its maintenance.
-- Bus IDs must be unique.
-- Empty fields are rejected; use Pending confirmation for unavailable information.
-- Enter verification and maintenance dates as DD/MM/YYYY.
-- Data is not persistent and is cleared when the application exits.
+-   Add a bus before recording its maintenance.
+-   Bus IDs must be unique.
+-   Empty fields are rejected; use Pending confirmation for unavailable
+    information.
+-   Enter verification and maintenance dates as DD/MM/YYYY.
+-   Data is not persistent and is cleared when the application exits.
 
-Author
+## Author
 
-Groupe 2 – ICT University
+Groupe 2 -- ICT University
