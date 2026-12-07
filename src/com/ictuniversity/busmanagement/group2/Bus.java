@@ -1,30 +1,37 @@
 package com.ictuniversity.busmanagement.group2;
 
 /**
- * Represente les specifications techniques et l'etat operationnel
- * d'un bus de l'ICT University.
+ * Represents the technical specifications and operational status
+ * of an ICT University bus.
  *
- * @author Groupe 2 - ICT University
+ * @author Group 2 - ICT University
  * @version 1.0
  */
 public class Bus {
 
     private String busId;
+    private String make;
+    private String model;
+    private String year;
     private String fuelType;
     private String engineDetails;
     private String enginePower;
+    private String engineTorque;
+    private String transmission;
+    private String fuelTankCapacity;
     private String fuelConsumption;
+    private String seatingCapacity;
     private String informationSource;
     private String verificationDate;
 
     private String operationalStatus;       // "In Service", "Out of Service", "Under Maintenance/Repair"
-    private String reasonForUnavailability; // Vide si le bus est "In Service"
+    private String reasonForUnavailability; // Empty if the bus is "In Service"
 
     /**
-     * Constructeur : cree un nouveau bus avec son identifiant fourni par le Groupe 1.
-     * Par defaut, un bus demarre avec le statut "In Service".
+     * Constructor: creates a new bus with its ID provided by Group 1.
+     * By default, a bus starts with the status "In Service".
      *
-     * @param busId Identifiant unique du bus (fourni par le Groupe 1)
+     * @param busId the unique bus ID (provided by Group 1)
      */
     public Bus(String busId) {
         this.busId = busId;
@@ -32,24 +39,53 @@ public class Bus {
         this.reasonForUnavailability = "";
     }
 
-    // ---------- Getters (pour LIRE les informations) ----------
-    public String getBusId() { return busId; }
-    public String getFuelType() { return fuelType; }
-    public String getEngineDetails() { return engineDetails; }
-    public String getEnginePower() { return enginePower; }
-    public String getFuelConsumption() { return fuelConsumption; }
-    public String getInformationSource() { return informationSource; }
-    public String getVerificationDate() { return verificationDate; }
-    public String getOperationalStatus() { return operationalStatus; }
-    public String getReasonForUnavailability() { return reasonForUnavailability; }
+    // ---------- Getters (to READ information) ----------
+    public String getBusId() { 
+        return busId; }
+    public String getMake() { return make; }
+    public String getModel() { return model; }
+    public String getYear() { return year; }
+    public String getFuelType() { 
+        return fuelType; }
+    public String getEngineDetails() { 
+        return engineDetails; }
+    public String getEnginePower() { 
+        return enginePower; }
+    public String getEngineTorque() { return engineTorque; }
+    public String getTransmission() { return transmission; }
+    public String getFuelTankCapacity() { return fuelTankCapacity; }
+    public String getFuelConsumption() { 
+        return fuelConsumption; }
+    public String getSeatingCapacity() { return seatingCapacity; }
+    public String getInformationSource() { 
+        return informationSource; }
+    public String getVerificationDate() { 
+        return verificationDate; }
+    public String getOperationalStatus() { 
+        return operationalStatus; }
+    public String getReasonForUnavailability() { 
+        return reasonForUnavailability; }
 
-    // ---------- Setters (pour MODIFIER les informations) ----------
-    public void setFuelType(String fuelType) { this.fuelType = fuelType; }
-    public void setEngineDetails(String engineDetails) { this.engineDetails = engineDetails; }
-    public void setEnginePower(String enginePower) { this.enginePower = enginePower; }
-    public void setFuelConsumption(String fuelConsumption) { this.fuelConsumption = fuelConsumption; }
-    public void setInformationSource(String informationSource) { this.informationSource = informationSource; }
-    public void setVerificationDate(String verificationDate) { this.verificationDate = verificationDate; }
+    // ---------- Setters (to MODIFY information) ----------
+    public void setFuelType(String fuelType) { 
+        this.fuelType = fuelType; }
+    public void setMake(String make) { this.make = make; }
+    public void setModel(String model) { this.model = model; }
+    public void setYear(String year) { this.year = year; }
+    public void setEngineDetails(String engineDetails) { 
+        this.engineDetails = engineDetails; }
+    public void setEnginePower(String enginePower) { 
+        this.enginePower = enginePower; }
+    public void setEngineTorque(String engineTorque) { this.engineTorque = engineTorque; }
+    public void setTransmission(String transmission) { this.transmission = transmission; }
+    public void setFuelTankCapacity(String fuelTankCapacity) { this.fuelTankCapacity = fuelTankCapacity; }
+    public void setFuelConsumption(String fuelConsumption) { 
+        this.fuelConsumption = fuelConsumption; }
+    public void setSeatingCapacity(String seatingCapacity) { this.seatingCapacity = seatingCapacity; }
+    public void setInformationSource(String informationSource) { 
+        this.informationSource = informationSource; }
+    public void setVerificationDate(String verificationDate) { 
+        this.verificationDate = verificationDate; }
 
     public void setOperationalStatus(String operationalStatus) {
         this.operationalStatus = operationalStatus;
@@ -60,21 +96,39 @@ public class Bus {
     }
 
     /**
-     * Affiche proprement la fiche technique et l'etat operationnel de ce bus dans la console.
+     * Prints this bus's technical record and operational status to the console.
      */
     public void displayDetails() {
         System.out.println("----------------------------------------");
         System.out.println("Bus ID            : " + busId);
-        System.out.println("Fuel Type         : " + fuelType);
-        System.out.println("Engine Details    : " + engineDetails);
-        System.out.println("Engine Power      : " + enginePower);
-        System.out.println("Fuel Consumption  : " + fuelConsumption);
-        System.out.println("Information Source: " + informationSource);
-        System.out.println("Verification Date : " + verificationDate);
-        System.out.println("Operational Status: " + operationalStatus);
-        if (!operationalStatus.equals("In Service")) {
-            System.out.println("Reason            : " + reasonForUnavailability);
+        printIfAvailable("Make              : ", make);
+        printIfAvailable("Model             : ", model);
+        printIfAvailable("Year              : ", year);
+        printValue("Fuel Type         : ", fuelType);
+        printValue("Engine Details    : ", engineDetails);
+        printValue("Engine Power      : ", enginePower);
+        printIfAvailable("Engine Torque     : ", engineTorque);
+        printIfAvailable("Transmission      : ", transmission);
+        printIfAvailable("Fuel Tank Capacity: ", fuelTankCapacity);
+        printValue("Fuel Consumption  : ", fuelConsumption);
+        printIfAvailable("Seating Capacity  : ", seatingCapacity);
+        printValue("Information Source: ", informationSource);
+        printValue("Verification Date : ", verificationDate);
+        printValue("Operational Status: ", operationalStatus);
+        if (operationalStatus != null && !operationalStatus.equals("In Service")) {
+            printValue("Reason            : ", reasonForUnavailability);
         }
         System.out.println("----------------------------------------");
+    }
+
+    private void printIfAvailable(String label, String value) {
+        if (value != null && !value.trim().isEmpty()) {
+            System.out.println(label + value);
+        }
+    }
+
+    private void printValue(String label, String value) {
+        System.out.println(label + (value == null || value.trim().isEmpty()
+                ? "Pending confirmation" : value));
     }
 }

@@ -3,10 +3,10 @@ package com.ictuniversity.busmanagement.group2;
 import java.util.ArrayList;
 
 /**
- * Gere le stockage, la recherche, la mise a jour des details techniques,
- * l'etat operationnel et l'historique de maintenance des bus de l'ICT University.
+ * Manages storage, search, and updates to technical details,
+ * operational status, and maintenance history for ICT University buses.
  *
- * @author Groupe 2 - ICT University
+ * @author Group 2 - ICT University
  * @version 1.0
  */
 public class BusManager {
@@ -15,7 +15,7 @@ public class BusManager {
     private ArrayList<MaintenanceRecord> maintenanceRecords;
 
     /**
-     * Constructeur : initialise deux listes vides pour les bus et les maintenances.
+     * Constructor: initializes two empty lists for buses and maintenance records.
      */
     public BusManager() {
         buses = new ArrayList<>();
@@ -23,9 +23,39 @@ public class BusManager {
     }
 
     /**
-     * Option 1 : Ajoute les details techniques d'un bus dans le registre.
+     * Adds the bus information currently stored in buses.json.
+     * Edit these values when the preloaded bus information changes.
+     */
+    public void loadPreloadedBuses() {
+        // The Yutong bus has an ID and make, but its other details are not confirmed yet.
+        Bus yutong = new Bus("BUS-YUTONG-01");
+        yutong.setMake("Yutong");
+        yutong.setOperationalStatus("in Service");
+        buses.add(yutong);
+
+        // These are the verified reference details available for the Toyota Coaster.
+        Bus coaster = new Bus("BUS-COASTER-01");
+        coaster.setMake("Toyota");
+        coaster.setModel("Coaster");
+        coaster.setFuelType("Diesel");
+        coaster.setEngineDetails("Inline 6-cylinder, 4,164 cc");
+        coaster.setEnginePower("96 kW (130 HP) at 3,800 rpm");
+        coaster.setEngineTorque("285 N.m at 2,000-2,700 rpm");
+        coaster.setTransmission("Manual");
+        coaster.setFuelTankCapacity("95 L");
+        coaster.setSeatingCapacity("30");
+        coaster.setOperationalStatus("In Service");
+        coaster.setInformationSource(
+                "Manufacturer reference (Toyota Cameroon/CAMI), not yet verified on the actual bus");
+        buses.add(coaster);
+
+        System.out.println("Loaded " + buses.size() + " preloaded bus record(s).");
+    }
+
+    /**
+     * Option 1: adds a bus's trechnical details to the registry.
      *
-     * @param bus L'objet Bus a enregistrer
+     * @param bus the Bus object to register
      */
     public void addBus(Bus bus) {
         if (findBus(bus.getBusId()) != null) {
@@ -37,10 +67,10 @@ public class BusManager {
     }
 
     /**
-     * Recherche un bus par son identifiant (insensible aux majuscules/minuscules).
+     * Finds a bus by its ID (case-insensitive).
      *
-     * @param busId Identifiant du bus fourni par le Groupe 1
-     * @return L'objet Bus trouve, ou null s'il n'existe pas
+     * @param busId the bus ID provided by Group 1
+     * @return the matching Bus object, or null if it does not exist
      */
     public Bus findBus(String busId) {
         for (Bus bus : buses) {
@@ -52,9 +82,9 @@ public class BusManager {
     }
 
     /**
-     * Option 2 &amp; 3 : Recherche et affiche la fiche technique d'un bus specifique.
+     * Options 2 &amp; 3: find and display the technical record for a specific bus.
      *
-     * @param busId Identifiant du bus a afficher
+     * @param busId the ID of the bus to display
      */
     public void searchBus(String busId) {
         Bus found = findBus(busId);
@@ -66,11 +96,9 @@ public class BusManager {
     }
 
     /**
-     * Option 4 : Met a jour les specifications techniques verifiees d'un bus existant.
+     * Option 4: updates the verified technical specifications of an existing bus.
      */
-    public void updateTechnicalDetails(String busId, String fuelType, String engineDetails,
-                                       String enginePower, String fuelConsumption,
-                                       String infoSource, String verificationDate) {
+    public void updateTechnicalDetails(String busId, String fuelType, String engineDetails, String enginePower, String fuelConsumption, String infoSource, String verificationDate) {
         Bus bus = findBus(busId);
         if (bus == null) {
             System.out.println("No record found for bus ID: " + busId);
@@ -86,7 +114,7 @@ public class BusManager {
     }
 
     /**
-     * Option 5 : Met a jour l'etat operationnel d'un bus et enregistre le motif reel.
+     * Option 5: updates a bus's operational status and records the actual reason.
      */
     public void updateOperationalStatus(String busId, String newStatus, String reason,
                                         String infoSource, String verificationDate) {
@@ -107,7 +135,7 @@ public class BusManager {
     }
 
     /**
-     * Option 6 : Enregistre une nouvelle intervention de maintenance ou de reparation.
+     * Option 6: records a new maintenance or repair service.
      */
     public void recordMaintenance(MaintenanceRecord record) {
         if (findBus(record.getBusId()) == null) {
@@ -120,7 +148,7 @@ public class BusManager {
     }
 
     /**
-     * Option 7 : Affiche tout l'historique de maintenance d'un seul bus.
+     * Option 7: displays the complete maintenance history for one bus.
      */
     public void viewMaintenanceHistory(String busId) {
         if (findBus(busId) == null) {
@@ -140,7 +168,7 @@ public class BusManager {
     }
 
     /**
-     * Option 8 : Affiche la liste complete de tous les bus enregistres.
+     * Option 8: displays the complete list of registered buses.
      */
     public void viewAllBuses() {
         if (buses.isEmpty()) {
@@ -153,7 +181,7 @@ public class BusManager {
     }
 
     /**
-     * Option 9 : Affiche tous les enregistrements de maintenance du systeme.
+     * Option 9: displays all maintenance records in the system.
      */
     public void viewAllMaintenanceRecords() {
         if (maintenanceRecords.isEmpty()) {

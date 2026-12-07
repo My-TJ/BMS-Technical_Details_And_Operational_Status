@@ -20,6 +20,7 @@ history.
 -   Prevent duplicate bus IDs.
 -   Validate required fields.
 -   Retain data in memory while the application is running.
+-   Start with preloaded bus information entered in `BusManager`.
 
 ## Project Structure
 
@@ -90,6 +91,11 @@ On macOS/Linux, run the launcher from any directory:
 The `run.sh` script compiles the Java source files into the generated
 `build/` directory and then launches the `Main` class. The script uses
 its own location to find the project files.
+
+At startup, the application loads the two preloaded bus records from the
+`loadPreloadedBuses` method in `BusManager.java`. Edit that method to change
+the information available when the program starts. The `buses.json` file is
+kept as a reference copy of the same bus information.
 
 On Windows, double-click `run.bat` or run it from any directory. It
 compiles the Java source files into `build/` and launches the `Main`

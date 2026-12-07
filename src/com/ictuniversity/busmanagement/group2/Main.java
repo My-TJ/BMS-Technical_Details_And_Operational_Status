@@ -1,29 +1,32 @@
 package com.ictuniversity.busmanagement.group2;
 
 import java.util.Scanner;
+import java.text.ParsePosition;
+import java.text.SimpleDateFormat;
 
 /**
- * Point d'entree et interface console du Groupe 2 :
- * Details techniques et etat operationnel des bus de l'ICT University.
+ * Entry point and console interface for Group 2:
+ * Technical details and operational status of ICT University buses.
  *
- * @author Groupe 2 - ICT University
+ * @author Group 2 - ICT University
  * @version 1.0
  */
 public class Main {
 
     /**
-     * Lance la boucle du menu principal et gere les interactions utilisateur.
+     * Starts the main menu loop and handles user interactions.
      *
-     * @param args Arguments de la ligne de commande (non utilises)
+     * @param args Command-line arguments (not used)
      */
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
         BusManager manager = new BusManager();
+        manager.loadPreloadedBuses();
         boolean running = true;
 
         while (running) {
             printMenu();
-            int choice = readMenuChoice(input);
+            int choice = readNumberInRange(input, "Enter your choice: ", 1, 10);
 
             switch (choice) {
                 case 1:
@@ -86,14 +89,35 @@ public class Main {
         System.out.println("9. View All Maintenance Records");
         System.out.println("10. Exit");
         System.out.println("==================================================");
-        System.out.print("Enter your choice: ");
     }
 
-    private static int readMenuChoice(Scanner input) {
-        try {
-            return Integer.parseInt(input.nextLine().trim());
-        } catch (NumberFormatException e) {
-            return -1;
+    private static int readNumberInRange(Scanner input, String message, int minimum, int maximum) {
+        while (true) {
+            System.out.print(message);
+            try {
+                int number = Integer.parseInt(input.nextLine().trim());
+                if (number >= minimum && number <= maximum) {
+                    return number;
+                }
+            } catch (NumberFormatException e) {
+                // Ask again when the input is not an integer.
+            }
+            System.out.println("Please enter a whole number from " + minimum + " to " + maximum + ".");
+        }
+    }
+
+    private static String promptDate(Scanner input, String message) {
+        SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy");
+        format.setLenient(false);
+        while (true) {
+            System.out.print(message);
+            String text = input.nextLine().trim();
+            ParsePosition position = new ParsePosition(0);
+            if (text.matches("\\d{2}/\\d{2}/\\d{4}")
+                    && format.parse(text, position) != null && position.getIndex() == text.length()) {
+                return text;
+            }
+            System.out.println("Please enter a valid date in DD/MM/YYYY format (for example, 25/12/2026).");
         }
     }
 
@@ -125,7 +149,7 @@ public class Main {
         bus.setEnginePower(promptNonEmpty(input, "Enter engine power: "));
         bus.setFuelConsumption(promptNonEmpty(input, "Enter fuel consumption: "));
         bus.setInformationSource(promptNonEmpty(input, "Enter information source: "));
-        bus.setVerificationDate(promptNonEmpty(input, "Enter verification date (DD/MM/YYYY): "));
+        bus.setVerificationDate(promptDate(input, "Enter verification date (DD/MM/YYYY): "));
 
         manager.addBus(bus);
     }
@@ -142,7 +166,7 @@ public class Main {
         String enginePower = promptNonEmpty(input, "Enter engine power: ");
         String fuelConsumption = promptNonEmpty(input, "Enter fuel consumption: ");
         String source = promptNonEmpty(input, "Enter information source: ");
-        String date = promptNonEmpty(input, "Enter verification date (DD/MM/YYYY): ");
+        String date = promptDate(input, "Enter verification date (DD/MM/YYYY): ");
 
         manager.updateTechnicalDetails(busId, fuelType, engineDetails, enginePower,
                 fuelConsumption, source, date);
@@ -161,8 +185,7 @@ public class Main {
         System.out.println("1. In Service");
         System.out.println("2. Out of Service");
         System.out.println("3. Under Maintenance/Repair");
-        System.out.print("Enter your choice: ");
-        int statusChoice = readMenuChoice(input);
+        int statusChoice = readNumberInRange(input, "Enter your choice: ", 1, 3);
 
         String status;
         String reason = "";
@@ -180,12 +203,11 @@ public class Main {
                 reason = promptNonEmpty(input, "Enter verified reason for unavailability: ");
                 break;
             default:
-                System.out.println("Invalid status choice.");
-                return;
+                throw new IllegalStateException("The status choice was not validated.");
         }
 
         String source = promptNonEmpty(input, "Enter information source: ");
-        String date = promptNonEmpty(input, "Enter verification date (DD/MM/YYYY): ");
+        String date = promptDate(input, "Enter verification date (DD/MM/YYYY): ");
 
         manager.updateOperationalStatus(busId, status, reason, source, date);
     }
@@ -197,7 +219,7 @@ public class Main {
             return;
         }
 
-        String date = promptNonEmpty(input, "Enter maintenance date (DD/MM/YYYY): ");
+        String date = promptDate(input, "Enter maintenance date (DD/MM/YYYY): ");
         String type = promptNonEmpty(input, "Enter maintenance type: ");
         String description = promptNonEmpty(input, "Enter repair description: ");
         String parts = promptNonEmpty(input, "Enter parts replaced: ");

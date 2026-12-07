@@ -1,10 +1,10 @@
 package com.ictuniversity.busmanagement.group2;
 
 /**
- * Represente un enregistrement documente de maintenance ou de reparation
- * effectue sur un bus de l'ICT University.
+ * Represents a documented maintenance or repair record
+ * for an ICT University bus.
  *
- * @author Groupe 2 - ICT University
+ * @author Group 2 - ICT University
  * @version 1.0
  */
 public class MaintenanceRecord {
@@ -18,7 +18,7 @@ public class MaintenanceRecord {
     private String informationSource;
 
     /**
-     * Constructeur : cree une fiche complete d'intervention de maintenance.
+     * Constructor: creates a complete maintenance service record.
      */
     public MaintenanceRecord(String busId, String maintenanceDate, String maintenanceType,
                              String repairDescription, String partsReplaced,
@@ -41,7 +41,7 @@ public class MaintenanceRecord {
     public String getInformationSource() { return informationSource; }
 
     /**
-     * Affiche proprement les details de cette maintenance dans la console.
+     * Prints the details of this maintenance record to the console.
      */
     public void displayDetails() {
         System.out.println("----------------------------------------");

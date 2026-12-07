@@ -1,0 +1,42 @@
+{
+  "buses": [
+    {
+      "busId": "BUS-YUTONG-01",
+      "make": "Yutong",
+      "model": null,
+      "year": null,
+      "fuelType": null,
+      "engineDetails": null,
+      "enginePower": null,
+      "engineTorque": null,
+      "transmission": null,
+      "fuelTankCapacity": null,
+      "fuelConsumption": null,
+      "seatingCapacity": null,
+      "operationalStatus": null,
+      "reasonForUnavailability": null,
+      "informationSource": null,
+      "verificationDate": null,
+      "maintenanceRecords": []
+    },
+    {
+      "busId": "BUS-COASTER-01",
+      "make": "Toyota",
+      "model": "Coaster",
+      "year": null,
+      "fuelType": "Diesel",
+      "engineDetails": "Inline 6-cylinder, 4,164 cc",
+      "enginePower": "96 kW (130 HP) at 3,800 rpm",
+      "engineTorque": "285 N.m at 2,000-2,700 rpm",
+      "transmission": "Manual",
+      "fuelTankCapacity": "95 L",
+      "fuelConsumption": null,
+      "seatingCapacity": 30,
+      "operationalStatus": null,
+      "reasonForUnavailability": null,
+      "informationSource": "Manufacturer reference (Toyota Cameroon/CAMI), not yet verified on the actual bus",
+      "verificationDate": null,
+      "maintenanceRecords": []
+    }
+  ]
+}
