@@ -10,25 +10,57 @@ package com.ictuniversity.busmanagement.group2;
 public class Bus {
 
     private String busId;
-    private String fuelType;
-    private String engineDetails;
-    private String enginePower;
-    private String fuelConsumption;
-    private String informationSource;
-    private String verificationDate;
+    // Temporary compatibility with existing Group 2 classes
+private String engineDetails;
+private String enginePower;
 
-    private String operationalStatus;       // "In Service", "Out of Service", "Under Maintenance/Repair"
-    private String reasonForUnavailability; // Vide si le bus est "In Service"
+// Fuel specifications
+private String fuelType;
+private String fuelTankCapacity;
 
-    /**
-     * Constructeur : cree un nouveau bus avec son identifiant fourni par le Groupe 1.
-     * Par defaut, un bus demarre avec le statut "In Service".
-     *
-     * @param busId Identifiant unique du bus (fourni par le Groupe 1)
-     */
+// Engine specifications
+private String engineManufacturer;
+private String engineModel;
+private String engineCode;
+private String engineConfiguration;
+private String numberOfCylinders;
+private String engineDisplacement;
+private String ratedPower;
+private String ratedPowerRpm;
+private String maximumTorque;
+private String torqueRpmRange;
+
+// Transmission and consumption
+private String transmission;
+private String fuelConsumption;
+private String fuelConsumptionUnit;
+private String fuelConsumptionBasis;
+
+// Vehicle usage
+private String odometerReading;
+private String odometerReadingDate;
+
+// Information verification
+private String informationSource;
+private String personProvidingInformation;
+private String verificationDate;
+private String verificationStatus;
+
+// Operational information
+private String dateTakenOutOfService;
+private String currentRepairStage;
+private String expectedReturnDate;
+private String operationalStatus;
+private String reasonForUnavailability;
+/**
+ * Constructor: creates a new bus using the identification provided by Group 1.
+ * By default, the operational status is "Pending Confirmation".
+ *
+ * @param busId Unique bus identification provided by Group 1.
+ */
     public Bus(String busId) {
         this.busId = busId;
-        this.operationalStatus = "In Service";
+    this.operationalStatus = "Pending Confirmation";
         this.reasonForUnavailability = "";
     }
 
