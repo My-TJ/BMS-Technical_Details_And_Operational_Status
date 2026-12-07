@@ -111,17 +111,189 @@ The final command uses the fully qualified name corresponding to the
 
 ## Main Menu
 
-1.  Add Bus Technical Details
-2.  View Bus Technical Details
-3.  Search for a Bus
-4.  Update Bus Technical Details
-5.  Update Operational Status
-6.  Record Maintenance/Repairs
-7.  View Maintenance History
-8.  View All Buses
-9.  View All Maintenance Records
+When the application starts, it displays a menu similar to the
+following:
+
+``` text
+==================================================
+             ICT UNIVERSITY
+             BUS MANAGEMENT SYSTEM
+==================================================
+GROUP 2: TECHNICAL DETAILS AND OPERATIONAL STATUS
+==================================================
+
+                    MAIN MENU
+
+1. Add Bus Technical Details
+2. View Bus Technical Details
+3. Search for a Bus
+4. Update Bus Technical Details
+5. Update Operational Status
+6. Record Maintenance/Repairs
+7. View Maintenance History
+8. View All Buses
+9. View All Maintenance Records
 10. Exit
 
+==================================================
+Enter your choice:
+```
+
+The user selects an operation by entering its corresponding number. The
+application processes the selection, displays the result and returns to
+the main menu after the operation is completed.
+
+## Information Managed by the System
+
+### Bus Technical Details
+
+The system manages the following information for each bus:
+
+  -----------------------------------------------------------------------
+  Field                               Description
+  ----------------------------------- -----------------------------------
+  Bus identification                  Existing identification reference
+                                      supplied by Group 1
+
+  Fuel type                           Verified fuel type
+
+  Engine details                      Available verified engine
+                                      information
+
+  Engine power                        Verified engine power
+
+  Fuel consumption                    Available fuel-consumption figure
+
+  Information source                  Source from which the information
+                                      was obtained
+
+  Verification date                   Date on which the information was
+                                      verified
+  -----------------------------------------------------------------------
+
+Fuel consumption and other specifications are recorded only when
+reliable information is available.
+
+### Operational Status
+
+Each bus is assigned one of three operational statuses:
+
+-   **In Service** --- the bus is recorded as being in service.
+-   **Out of Service** --- the bus is recorded as unavailable for
+    service.
+-   **Under Maintenance/Repair** --- the bus is recorded as undergoing
+    maintenance or repair.
+
+When a user selects **Out of Service** or **Under Maintenance/Repair**,
+the application requests the actual reason for the bus's unavailability.
+
+The system also records the information source and verification date for
+the status information.
+
+### Maintenance and Repair Records
+
+Available maintenance records may contain:
+
+  Field                Description
+  -------------------- ---------------------------------------
+  Bus identification   Reference identifying the bus
+  Maintenance date     Date of maintenance or repair
+  Maintenance type     Type of maintenance performed
+  Repair description   Description of the work or repairs
+  Parts replaced       Parts replaced, where documented
+  Downtime             Recorded period of unavailability
+  Information source   Source of the maintenance information
+
+The system can display the maintenance history of a selected bus and
+display all maintenance records stored in the application.
+
+## System Functions
+
+| Menu option | Function |
+| --- | --- |
+| 1. Add Bus Technical Details | Enter verified technical information for an existing bus. |
+| 2. View Bus Technical Details | Display the available technical specifications of a selected bus. |
+| 3. Search for a Bus | Locate a bus using its existing identification reference. |
+| 4. Update Bus Technical Details | Update technical information when verified information or corrections become available. |
+| 5. Update Operational Status | Set the bus status and record the reason when it is unavailable. |
+| 6. Record Maintenance/Repairs | Store available maintenance and repair information. |
+| 7. View Maintenance History | Display the available maintenance and repair history of a selected bus. |
+| 8. View All Buses | Display the technical information and operational status of all recorded buses. |
+| 9. View All Maintenance Records | Display all maintenance records stored in the application. |
+| 10. Exit | Terminate the application. |
+
+## Proposed Input and Output
+
+The following examples illustrate the expected interaction. Bracketed
+values are placeholders, not actual ICT University bus information.
+
+### Adding Technical Details
+
+``` text
+----------------------------------------
+       ADD BUS TECHNICAL DETAILS
+----------------------------------------
+
+Enter bus identification: [Group 1 ID]
+Enter fuel type: [Verified fuel type]
+Enter engine details: [Verified details]
+Enter engine power: [Verified power]
+Enter fuel consumption: [Available figure]
+Enter information source: [Authorized source]
+Enter verification date: [DD/MM/YYYY]
+
+Technical information saved successfully.
+```
+
+### Updating Operational Status
+
+``` text
+----------------------------------------
+        UPDATE OPERATIONAL STATUS
+----------------------------------------
+
+Enter bus identification: [Group 1 ID]
+
+1. In Service
+2. Out of Service
+3. Under Maintenance/Repair
+
+Enter your choice: 2
+
+Enter verified reason for unavailability:
+[Documented reason]
+
+Enter source of status information:
+[Authorized source]
+
+Enter verification date:
+[DD/MM/YYYY]
+
+Operational status updated successfully.
+```
+
+### Displaying Bus Information
+
+``` text
+========================================
+        BUS TECHNICAL INFORMATION
+========================================
+
+Bus Identification: [Group 1 ID]
+Fuel Type: [Verified information]
+Engine Details: [Verified information]
+Engine Power: [Verified information]
+Fuel Consumption: [Available information]
+
+----------------------------------------
+Operational Status: [Verified status]
+Reason Unavailable: [Documented reason]
+
+Information Source: [Verified source]
+Verification Date: [DD/MM/YYYY]
+
+========================================
+```
 ## Usage Notes
 
 -   Add a bus before recording its maintenance.
