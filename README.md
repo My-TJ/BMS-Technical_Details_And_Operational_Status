@@ -81,21 +81,19 @@ replaced parts, downtime, and information source.
 
 ## Running the Application
 
-On macOS/Linux, run the launcher from the repository root:
+On macOS/Linux, run the launcher from any directory:
 
 ``` bash
-chmod +x run.sh
 ./run.sh
 ```
 
 The `run.sh` script compiles the Java source files into the generated
-`build/` directory and then launches the `Main` class. You do not need
-to enter the compilation and execution commands manually when using the
-script.
+`build/` directory and then launches the `Main` class. The script uses
+its own location to find the project files.
 
-On Windows, double-click `run.bat` or run it from the repository root.
-It launches `BusManagementGroup2.jar` and pauses after the application
-exits.
+On Windows, double-click `run.bat` or run it from any directory. It
+compiles the Java source files into `build/` and launches the `Main`
+class. Both `java` and `javac` must be available on `PATH`.
 
 ## Manual Compilation and Execution (Alternative)
 

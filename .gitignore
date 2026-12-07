@@ -2,3 +2,6 @@ bin/
 build/
 *.class
 .vscode/
+*.zip
+out/
+

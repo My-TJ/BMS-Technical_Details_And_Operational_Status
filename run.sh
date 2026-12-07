@@ -1,7 +1,11 @@
 #!/bin/bash
 
-# Stop immediately if any command fails
-set -e
+set -euo pipefail
+
+# Always resolve project paths relative to this script, regardless of the
+# caller's current working directory.
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
 
 # Directory containing the Java source files
 SOURCE_DIR="src"
