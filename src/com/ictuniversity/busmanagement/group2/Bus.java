@@ -1,3 +1,11 @@
+/*
+ * RESTRUCTURING NOTES — EXISTING CLASS
+ * Keep temporarily for application compatibility.
+ * Add: TechnicalDetails, OperationalStatus, and VerificationInfo composition.
+ * Separate: remove display/console behavior and move it to ConsoleFormatter.
+ * Rename/replace: status strings with BusStatus and normalize bus IDs.
+ * Owner: Member 1 (domain model and data).
+ */
 package com.ictuniversity.busmanagement.group2;
 
 /**

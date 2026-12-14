@@ -1,3 +1,11 @@
+/*
+ * RESTRUCTURING NOTES — LEGACY ENTRY POINT
+ * Keep package/root entry point temporarily so build.sh and run.sh remain compatible.
+ * Remove: menu formatting, Scanner parsing, validation, and switch handlers should move.
+ * Separate: startup to ApplicationBootstrap; menu to ConsoleMenu; prompts to
+ * ConsolePrompts/ConsoleInputReader; parsing to InputValidator; output to ConsoleFormatter.
+ * Owner: Member 3 (console interface), with Member 2 for dependency wiring.
+ */
 package com.ictuniversity.busmanagement.group2;
 
 import java.util.Scanner;

@@ -314,6 +314,17 @@ Verification Date: [DD/MM/YYYY]
     not be committed to the repository. Add `/build/` to `.gitignore` to
     exclude it from Git tracking.
 
+## Repository Restructuring and Four-Member Work Plan
+
+The source tree now includes a package skeleton for a staged, layered refactor. It is scaffolding only: no implementation work has been started in the new classes.
+
+- **Member 1 — Domain Model and Data:** `domain/`, `repository/`, and `app/AppConfig.java`
+- **Member 2 — Business Logic:** `service/`, `report/ReportService.java`, and compatibility integration for `BusManager`
+- **Member 3 — Console Interface:** `console/` and menu/startup extraction from `Main.java`
+- **Member 4 — Quality and Documentation:** `test/`, `report/CsvExporter.java`, README, JavaDoc, build validation, and test evidence
+
+Existing `Bus`, `MaintenanceRecord`, `BusManager`, and `Main` classes remain in place for compatibility and carry migration comments at the top of each file. `BusManager` should become a small compatibility facade, while `Main` should delegate to the application and console packages.
+
 ## Author
 
 Group 2 -- ICT University

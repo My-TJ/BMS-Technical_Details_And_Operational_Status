@@ -1,3 +1,11 @@
+/*
+ * RESTRUCTURING NOTES — EXISTING CLASS
+ * Keep temporarily for application compatibility.
+ * Add: record ID, timestamps, MaintenanceType, DowntimePeriod, and ValidationInfo.
+ * Separate: display/console behavior into ConsoleFormatter and persistence into repositories.
+ * Rename: consider stronger names for free-text parts/downtime fields.
+ * Owner: Member 1 (domain model), with Member 2 for maintenance operations.
+ */
 package com.ictuniversity.busmanagement.group2;
 
 /**

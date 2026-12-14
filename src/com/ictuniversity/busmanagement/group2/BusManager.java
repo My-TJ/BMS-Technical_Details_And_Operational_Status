@@ -1,3 +1,12 @@
+/*
+ * RESTRUCTURING NOTES — COMPATIBILITY FACADE
+ * Retain only until the extraction is complete and tested.
+ * Add: typed OperationResult and repository-backed service delegation.
+ * Remove: direct ArrayLists, System.out calls, and JSON-loading duplication.
+ * Separate: bus operations to BusService, maintenance to MaintenanceService,
+ * status rules to OperationalStatusService, and summaries to DashboardService.
+ * Owner: Member 2 (business logic), with Member 1 for persistence contracts.
+ */
 package com.ictuniversity.busmanagement.group2;
 
 import java.util.ArrayList;
