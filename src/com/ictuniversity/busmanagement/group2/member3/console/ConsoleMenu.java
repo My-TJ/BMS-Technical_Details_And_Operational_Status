@@ -39,56 +39,73 @@ public class ConsoleMenu {
         boolean running = true;
 
         while (running) {
+            ConsoleTheme.clearScreen();
             printMenu();
             int choice = ConsolePrompts.readNumberInRange(input, "Enter your choice (1-12): ", 1, 12);
 
+            boolean pauseAfter = false;
             switch (choice) {
                 case 1:
-                    handleAddBus(input);
+                    pauseAfter = handleAddBus(input);
                     break;
                 case 2:
+                    ConsoleTheme.clearScreen();
                     ConsoleTheme.printSectionHeader("VIEW BUS TECHNICAL DETAILS", MENU_WIDTH);
                     System.out.print(ConsoleTheme.formatPrompt("Enter bus identification (or 'back'): "));
                     String busId = input.nextLine().trim();
-                    if (!ConsolePrompts.isBack(busId)) printBus(busId);
+                    if (!ConsolePrompts.isBack(busId)) {
+                        printBus(busId);
+                        pauseAfter = true;
+                    }
                     break;
                 case 3:
-                    searchBuses(input);
+                    pauseAfter = searchBuses(input);
                     break;
                 case 4:
-                    handleUpdateTechnicalDetails(input);
+                    pauseAfter = handleUpdateTechnicalDetails(input);
                     break;
                 case 5:
-                    handleUpdateStatus(input);
+                    pauseAfter = handleUpdateStatus(input);
                     break;
                 case 6:
-                    handleRecordMaintenance(input);
+                    pauseAfter = handleRecordMaintenance(input);
                     break;
                 case 7:
+                    ConsoleTheme.clearScreen();
                     ConsoleTheme.printSectionHeader("VIEW MAINTENANCE HISTORY", MENU_WIDTH);
                     System.out.print(ConsoleTheme.formatPrompt("Enter bus identification (or 'back'): "));
                     busId = input.nextLine().trim();
-                    if (!ConsolePrompts.isBack(busId)) viewMaintenanceHistory(busId);
+                    if (!ConsolePrompts.isBack(busId)) {
+                        pauseAfter = viewMaintenanceHistory(input, busId);
+                    }
                     break;
                 case 8:
                     viewAllBuses();
+                    pauseAfter = true;
                     break;
                 case 9:
-                    viewAllMaintenanceRecords();
+                    pauseAfter = viewAllMaintenanceRecords(input);
                     break;
                 case 10:
+                    ConsoleTheme.clearScreen();
                     ConsoleFormatter.printDashboard(dashboardService.summarize(busService.getAllBuses()));
+                    pauseAfter = true;
                     break;
                 case 11:
-                    handleExport(input);
+                    pauseAfter = handleExport(input);
                     break;
                 case 12:
-                    System.out.println();
+                    ConsoleTheme.clearScreen();
                     ConsoleTheme.printInfo("Exiting Group 2 System. Goodbye!");
                     running = false;
                     break;
                 default:
                     ConsoleTheme.printError("Invalid choice. Please enter a number from 1 to 12.");
+                    pauseAfter = true;
+            }
+
+            if (running && pauseAfter) {
+                ConsolePrompts.pauseForEnter(input);
             }
         }
     }
@@ -174,24 +191,25 @@ public class ConsoleMenu {
         }
     }
 
-    private void handleAddBus(Scanner input) {
+    private boolean handleAddBus(Scanner input) {
+        ConsoleTheme.clearScreen();
         ConsoleTheme.printSectionHeader("ADD BUS TECHNICAL DETAILS", MENU_WIDTH);
         String busId = ConsolePrompts.promptNonEmpty(input, "Enter bus identification (or 'back'): ");
-        if (busId == null) return;
+        if (busId == null) return false;
 
         Bus bus = new Bus(busId);
         String fuelType = ConsolePrompts.promptNonEmpty(input, "Enter fuel type (or 'back'): ");
-        if (fuelType == null) return;
+        if (fuelType == null) return false;
         String engineDetails = ConsolePrompts.promptNonEmpty(input, "Enter engine details (or 'back'): ");
-        if (engineDetails == null) return;
+        if (engineDetails == null) return false;
         String enginePower = ConsolePrompts.promptNonEmpty(input, "Enter engine power (or 'back'): ");
-        if (enginePower == null) return;
+        if (enginePower == null) return false;
         String fuelConsumption = ConsolePrompts.promptNonEmpty(input, "Enter fuel consumption (or 'back'): ");
-        if (fuelConsumption == null) return;
+        if (fuelConsumption == null) return false;
         String source = ConsolePrompts.promptNonEmpty(input, "Enter information source (or 'back'): ");
-        if (source == null) return;
+        if (source == null) return false;
         String date = ConsolePrompts.promptDate(input, "Enter verification date (DD/MM/YYYY, or 'back'): ");
-        if (date == null) return;
+        if (date == null) return false;
 
         bus.setFuelType(fuelType);
         bus.setEngineDetails(engineDetails);
@@ -201,44 +219,48 @@ public class ConsoleMenu {
         bus.setVerificationDate(date);
 
         printResult(busService.addBus(bus));
+        return true;
     }
 
-    private void handleUpdateTechnicalDetails(Scanner input) {
+    private boolean handleUpdateTechnicalDetails(Scanner input) {
+        ConsoleTheme.clearScreen();
         ConsoleTheme.printSectionHeader("UPDATE BUS TECHNICAL DETAILS", MENU_WIDTH);
         String busId = ConsolePrompts.promptNonEmpty(input, "Enter bus identification (or 'back'): ");
-        if (busId == null) return;
+        if (busId == null) return false;
 
         if (busService.findBus(busId) == null) {
             ConsoleTheme.printWarning("No record found for bus ID: " + busId);
-            return;
+            return true;
         }
 
         String fuelType = ConsolePrompts.promptNonEmpty(input, "Enter fuel type (or 'back'): ");
-        if (fuelType == null) return;
+        if (fuelType == null) return false;
         String engineDetails = ConsolePrompts.promptNonEmpty(input, "Enter engine details (or 'back'): ");
-        if (engineDetails == null) return;
+        if (engineDetails == null) return false;
         String enginePower = ConsolePrompts.promptNonEmpty(input, "Enter engine power (or 'back'): ");
-        if (enginePower == null) return;
+        if (enginePower == null) return false;
         String fuelConsumption = ConsolePrompts.promptNonEmpty(input, "Enter fuel consumption (or 'back'): ");
-        if (fuelConsumption == null) return;
+        if (fuelConsumption == null) return false;
         String source = ConsolePrompts.promptNonEmpty(input, "Enter information source (or 'back'): ");
-        if (source == null) return;
+        if (source == null) return false;
         String date = ConsolePrompts.promptDate(input, "Enter verification date (DD/MM/YYYY, or 'back'): ");
-        if (date == null) return;
+        if (date == null) return false;
 
         printResult(busService.updateTechnicalDetails(busId, fuelType, engineDetails,
                 enginePower, fuelConsumption, source, date));
+        return true;
     }
 
-    private void handleUpdateStatus(Scanner input) {
+    private boolean handleUpdateStatus(Scanner input) {
+        ConsoleTheme.clearScreen();
         ConsoleTheme.printSectionHeader("UPDATE OPERATIONAL STATUS", MENU_WIDTH);
         String busId = ConsolePrompts.promptNonEmpty(input, "Enter bus identification (or 'back'): ");
-        if (busId == null) return;
+        if (busId == null) return false;
 
         Bus existing = busService.findBus(busId);
         if (existing == null) {
             ConsoleTheme.printWarning("No record found for bus ID: " + busId);
-            return;
+            return true;
         }
 
         System.out.println();
@@ -250,7 +272,7 @@ public class ConsoleMenu {
 
         Integer statusChoice = ConsolePrompts.readNumberInRangeOrBack(input,
                 "Enter your choice (1-3): ", 1, 3);
-        if (statusChoice == null) return;
+        if (statusChoice == null) return false;
 
         String status;
         String reason = "";
@@ -261,12 +283,12 @@ public class ConsoleMenu {
             case 2:
                 status = "Out of Service";
                 reason = ConsolePrompts.promptNonEmpty(input, "Enter verified reason for unavailability (or 'back'): ");
-                if (reason == null) return;
+                if (reason == null) return false;
                 break;
             case 3:
                 status = "Under Maintenance/Repair";
                 reason = ConsolePrompts.promptNonEmpty(input, "Enter verified reason for unavailability (or 'back'): ");
-                if (reason == null) return;
+                if (reason == null) return false;
                 break;
             default:
                 throw new IllegalStateException("Status choice was not validated.");
@@ -275,83 +297,107 @@ public class ConsoleMenu {
         OperationResult validation = statusService.validate(status, reason);
         if (!validation.isSuccessful()) {
             printResult(validation);
-            return;
+            return true;
         }
 
         String source = ConsolePrompts.promptNonEmpty(input, "Enter information source (or 'back'): ");
-        if (source == null) return;
+        if (source == null) return false;
         String date = ConsolePrompts.promptDate(input, "Enter verification date (DD/MM/YYYY, or 'back'): ");
-        if (date == null) return;
+        if (date == null) return false;
         printResult(busService.updateOperationalStatus(busId,
                 statusService.normalizeStatus(status), reason, source, date));
+        return true;
     }
 
-    private void handleRecordMaintenance(Scanner input) {
+    private boolean handleRecordMaintenance(Scanner input) {
+        ConsoleTheme.clearScreen();
         ConsoleTheme.printSectionHeader("RECORD MAINTENANCE / REPAIRS", MENU_WIDTH);
         String busId = ConsolePrompts.promptNonEmpty(input, "Enter bus identification (or 'back'): ");
-        if (busId == null) return;
+        if (busId == null) return false;
 
         if (busService.findBus(busId) == null) {
             ConsoleTheme.printWarning("No record found for bus ID: " + busId + " — add its technical details first.");
-            return;
+            return true;
         }
 
         String date = ConsolePrompts.promptDate(input, "Enter maintenance date (DD/MM/YYYY, or 'back'): ");
-        if (date == null) return;
+        if (date == null) return false;
         String type = ConsolePrompts.promptNonEmpty(input, "Enter maintenance type (or 'back'): ");
-        if (type == null) return;
+        if (type == null) return false;
         String description = ConsolePrompts.promptNonEmpty(input, "Enter repair description (or 'back'): ");
-        if (description == null) return;
+        if (description == null) return false;
         String parts = ConsolePrompts.promptNonEmpty(input, "Enter parts replaced (or 'back'): ");
-        if (parts == null) return;
+        if (parts == null) return false;
         String downtime = ConsolePrompts.promptNonEmpty(input, "Enter downtime (or 'back'): ");
-        if (downtime == null) return;
+        if (downtime == null) return false;
         String source = ConsolePrompts.promptNonEmpty(input, "Enter information source (or 'back'): ");
-        if (source == null) return;
+        if (source == null) return false;
 
         MaintenanceRecord record = new MaintenanceRecord(busId, date, type,
                 description, parts, downtime, source);
         OperationResult validation = maintenanceService.validateForOperation(record);
         if (!validation.isSuccessful()) {
             printResult(validation);
-            return;
+            return true;
         }
         printResult(busService.recordMaintenance(record));
+        return true;
     }
 
-    private void viewMaintenanceHistory(String busId) {
+    private boolean viewMaintenanceHistory(Scanner input, String busId) {
         if (busService.findBus(busId) == null) {
             ConsoleTheme.printWarning("No record found for bus ID: " + busId);
-            return;
+            return true;
         }
         List<MaintenanceRecord> history = busService.getMaintenanceHistory(busId);
         if (history.isEmpty()) {
             ConsoleTheme.printInfo("No maintenance records found for bus ID: " + busId);
-            return;
+            return true;
         }
-        ConsoleTheme.printInfo("Found " + history.size() + " maintenance record(s) for " + busId);
-        for (MaintenanceRecord record : history) {
-            ConsoleFormatter.printMaintenanceRecord(record);
-        }
+        return displayPagedMaintenanceRecords(input, "MAINTENANCE HISTORY: " + busId, history);
     }
 
     private void viewAllBuses() {
+        ConsoleTheme.clearScreen();
         ConsoleTheme.printSectionHeader("ALL FLEET BUSES", MENU_WIDTH);
         ConsoleFormatter.printBusTable(busService.getAllBuses());
         ConsoleFormatter.printDashboard(dashboardService.summarize(busService.getAllBuses()));
     }
 
-    private void viewAllMaintenanceRecords() {
+    private boolean viewAllMaintenanceRecords(Scanner input) {
+        ConsoleTheme.clearScreen();
         ConsoleTheme.printSectionHeader("ALL MAINTENANCE RECORDS", MENU_WIDTH);
         List<MaintenanceRecord> records = busService.getAllMaintenanceRecords();
         if (records.isEmpty()) {
             ConsoleTheme.printInfo("No maintenance records have been recorded yet.");
-            return;
+            return true;
         }
-        ConsoleTheme.printInfo("Total maintenance records: " + records.size());
-        for (MaintenanceRecord record : records) {
-            ConsoleFormatter.printMaintenanceRecord(record);
+        return displayPagedMaintenanceRecords(input, "ALL MAINTENANCE RECORDS", records);
+    }
+
+    private boolean displayPagedMaintenanceRecords(Scanner input, String headerTitle,
+                                                   List<MaintenanceRecord> records) {
+        final int pageSize = 2;
+        int totalPages = (records.size() + pageSize - 1) / pageSize;
+        for (int page = 0; page < totalPages; page++) {
+            if (page > 0) {
+                ConsoleTheme.clearScreen();
+                ConsoleTheme.printSectionHeader(headerTitle, MENU_WIDTH);
+            }
+            ConsoleTheme.printInfo("Showing " + records.size() + " record(s) — Page "
+                    + (page + 1) + " of " + totalPages);
+            int start = page * pageSize;
+            int end = Math.min(start + pageSize, records.size());
+            for (int i = start; i < end; i++) {
+                ConsoleFormatter.printMaintenanceRecord(records.get(i));
+            }
+            if (page < totalPages - 1) {
+                if (!ConsolePrompts.pauseForNextPage(input, page + 1, totalPages)) {
+                    return false;
+                }
+            }
         }
+        return true;
     }
 
     private void printResult(OperationResult result) {
@@ -362,22 +408,25 @@ public class ConsoleMenu {
         }
     }
 
-    private void searchBuses(Scanner input) {
+    private boolean searchBuses(Scanner input) {
+        ConsoleTheme.clearScreen();
         ConsoleTheme.printSectionHeader("SEARCH BUSES", MENU_WIDTH);
         System.out.print(ConsoleTheme.formatPrompt("Search by ID, make, model, status, or fuel type (or 'back'): "));
         String query = input.nextLine().trim();
-        if (ConsolePrompts.isBack(query)) return;
+        if (ConsolePrompts.isBack(query)) return false;
 
         List<Bus> matches = busService.searchBuses(query);
         if (matches.isEmpty()) {
             ConsoleTheme.printWarning("No buses matched: " + query);
-            return;
+            return true;
         }
         ConsoleTheme.printSuccess("Found " + matches.size() + " matching bus(es).");
         ConsoleFormatter.printBusTable(matches);
+        return true;
     }
 
-    private void handleExport(Scanner input) {
+    private boolean handleExport(Scanner input) {
+        ConsoleTheme.clearScreen();
         ConsoleTheme.printSectionHeader("EXPORT DATA TO SPREADSHEET", MENU_WIDTH);
         System.out.println(ConsoleTheme.label("  Choose what to export:"));
         System.out.println("  " + ConsoleTheme.formatMenuItem(1, "Buses"));
@@ -385,7 +434,7 @@ public class ConsoleMenu {
         System.out.println("  " + ConsoleTheme.formatMenuItem(3, "Both datasets"));
         System.out.println("  " + ConsoleTheme.formatBackOption("Back"));
         Integer dataChoice = ConsolePrompts.readNumberInRangeOrBack(input, "Data choice (1-3): ", 1, 3);
-        if (dataChoice == null) return;
+        if (dataChoice == null) return false;
 
         System.out.println();
         System.out.println(ConsoleTheme.label("  Choose output format:"));
@@ -393,7 +442,7 @@ public class ConsoleMenu {
         System.out.println("  " + ConsoleTheme.formatMenuItem(2, "Excel-compatible XML spreadsheet"));
         System.out.println("  " + ConsoleTheme.formatBackOption("Back"));
         Integer formatChoice = ConsolePrompts.readNumberInRangeOrBack(input, "Format (1-2): ", 1, 2);
-        if (formatChoice == null) return;
+        if (formatChoice == null) return false;
 
         boolean excel = formatChoice == 2;
 
@@ -403,23 +452,23 @@ public class ConsoleMenu {
 
         try {
             if (dataChoice == 1 || dataChoice == 3) {
-                System.out.println();
-                ConsoleTheme.printInfo("Configure the bus export:");
+                ConsoleTheme.clearScreen();
+                ConsoleTheme.printSectionHeader("EXPORT BUSES", MENU_WIDTH);
                 String[] filterFields = {"No filter", "Bus ID", "Make", "Model", "Year", "Fuel Type", "Operational Status"};
                 String filterField = promptFilterField(input, filterFields, "Bus filter");
-                if (filterField == null) return;
+                if (filterField == null) return false;
                 String filterValue = "";
                 if (!"No filter".equals(filterField)) {
                     filterValue = ConsolePrompts.promptNonEmpty(input,
                             "Enter " + filterField + " text to match (or 'cancel'): ");
-                    if (filterValue == null) return;
+                    if (filterValue == null) return false;
                 }
 
                 String[] sortFields = {"Bus ID", "Make", "Model", "Year", "Fuel Type", "Operational Status", "Seating Capacity"};
                 String sortField = promptChoiceByName(input, sortFields, "Sort buses by");
-                if (sortField == null) return;
+                if (sortField == null) return false;
                 Boolean ascending = promptSortDirection(input);
-                if (ascending == null) return;
+                if (ascending == null) return false;
 
                 List<Bus> buses = busService.filterAndSortBuses(
                         filterField, filterValue, sortField, ascending);
@@ -427,11 +476,11 @@ public class ConsoleMenu {
                     ConsoleTheme.printWarning("No buses match this filter. Nothing was exported.");
                 } else {
                     List<String> fields = promptBusFields(input);
-                    if (fields == null) return;
+                    if (fields == null) return false;
                     String defaultName = excel ? "exports/buses.xml" : "exports/buses.csv";
                     String fileName = ConsolePrompts.promptOptionalPath(input,
                             "Bus filename [" + defaultName + "]: ", defaultName);
-                    if (fileName == null) return;
+                    if (fileName == null) return false;
                     Path destination = ensureSpreadsheetPath(fileName, excel);
                     Path exported = activeReportService.exportBuses(buses, destination, fields);
                     ConsoleTheme.printSuccess("Exported " + buses.size() + " buses to: " + exported);
@@ -439,23 +488,27 @@ public class ConsoleMenu {
             }
 
             if (dataChoice == 2 || dataChoice == 3) {
-                System.out.println();
-                ConsoleTheme.printInfo("Configure the maintenance export:");
+                if (dataChoice == 2) {
+                    ConsoleTheme.clearScreen();
+                } else {
+                    System.out.println();
+                }
+                ConsoleTheme.printSectionHeader("EXPORT MAINTENANCE RECORDS", MENU_WIDTH);
                 String[] filterFields = {"No filter", "Bus ID", "Maintenance Date", "Maintenance Type", "Repair Description"};
                 String filterField = promptFilterField(input, filterFields, "Maintenance filter");
-                if (filterField == null) return;
+                if (filterField == null) return false;
                 String filterValue = "";
                 if (!"No filter".equals(filterField)) {
                     filterValue = ConsolePrompts.promptNonEmpty(input,
                             "Enter " + filterField + " text to match (or 'cancel'): ");
-                    if (filterValue == null) return;
+                    if (filterValue == null) return false;
                 }
 
                 String[] sortFields = {"Maintenance Date", "Bus ID", "Maintenance Type", "Repair Description", "Downtime"};
                 String sortField = promptChoiceByName(input, sortFields, "Sort maintenance records by");
-                if (sortField == null) return;
+                if (sortField == null) return false;
                 Boolean ascending = promptSortDirection(input);
-                if (ascending == null) return;
+                if (ascending == null) return false;
 
                 List<MaintenanceRecord> records = busService.filterAndSortMaintenance(
                         filterField, filterValue, sortField, ascending);
@@ -463,11 +516,11 @@ public class ConsoleMenu {
                     ConsoleTheme.printWarning("No maintenance records match this filter. Nothing was exported.");
                 } else {
                     List<String> fields = promptMaintenanceFields(input);
-                    if (fields == null) return;
+                    if (fields == null) return false;
                     String defaultName = excel ? "exports/maintenance.xml" : "exports/maintenance.csv";
                     String fileName = ConsolePrompts.promptOptionalPath(input,
                             "Maintenance filename [" + defaultName + "]: ", defaultName);
-                    if (fileName == null) return;
+                    if (fileName == null) return false;
                     Path destination = ensureSpreadsheetPath(fileName, excel);
                     Path exported = activeReportService.exportMaintenance(records, destination, fields);
                     ConsoleTheme.printSuccess("Exported " + records.size() + " maintenance records to: " + exported);
@@ -476,6 +529,7 @@ public class ConsoleMenu {
         } catch (Exception exception) {
             ConsoleTheme.printError("Export failed: " + exception.getMessage());
         }
+        return true;
     }
 
     private String promptFilterField(Scanner input, String[] fields, String label) {

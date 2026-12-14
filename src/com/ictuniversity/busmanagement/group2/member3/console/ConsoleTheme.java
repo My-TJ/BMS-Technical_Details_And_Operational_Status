@@ -25,17 +25,14 @@ public final class ConsoleTheme {
     public static final String BRIGHT_WHITE = "\u001B[97m";
     public static final String MUTED = "\u001B[90m";
 
+    private static final boolean ANSI_CURSOR_ENABLED = detectAnsiSupport();
     private static final boolean COLOR_ENABLED = detectColorSupport();
     private static final boolean UNICODE_ENABLED = detectUnicodeSupport();
 
     private ConsoleTheme() {
     }
 
-    private static boolean detectColorSupport() {
-        String noColor = System.getenv("NO_COLOR");
-        if (noColor != null && !noColor.trim().isEmpty()) {
-            return false;
-        }
+    private static boolean detectAnsiSupport() {
         String term = System.getenv("TERM");
         if ("dumb".equalsIgnoreCase(term)) {
             return false;
@@ -50,6 +47,14 @@ public final class ConsoleTheme {
                     || hasText(System.getenv("FORCE_COLOR"));
         }
         return true;
+    }
+
+    private static boolean detectColorSupport() {
+        String noColor = System.getenv("NO_COLOR");
+        if (noColor != null && !noColor.trim().isEmpty()) {
+            return false;
+        }
+        return ANSI_CURSOR_ENABLED;
     }
 
     private static boolean detectUnicodeSupport() {
@@ -70,6 +75,31 @@ public final class ConsoleTheme {
 
     public static boolean isUnicodeEnabled() {
         return UNICODE_ENABLED;
+    }
+
+    /** Clears the visible terminal viewport to prevent scrollback clutter. */
+    public static void clearScreen() {
+        String noClear = System.getenv("BMS_NO_CLEAR");
+        if (noClear != null && !noClear.trim().isEmpty()) {
+            return;
+        }
+        if (ANSI_CURSOR_ENABLED) {
+            System.out.print("\u001B[H\u001B[2J\u001B[3J");
+            System.out.flush();
+            return;
+        }
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        if (os.contains("win") && System.console() != null) {
+            try {
+                new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
+                return;
+            } catch (Exception ignored) {
+                // Fall back to spacing if cls fails.
+            }
+        }
+        for (int i = 0; i < 40; i++) {
+            System.out.println();
+        }
     }
 
     // Box drawing and glyph accessors

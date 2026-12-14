@@ -70,4 +70,24 @@ public class ConsolePrompts {
         if (isBack(value)) return null;
         return value;
     }
+
+    public static void pauseForEnter(Scanner input) {
+        System.out.println();
+        System.out.print(ConsoleTheme.muted("  Press Enter to return to the main menu... "));
+        System.out.flush();
+        if (input.hasNextLine()) {
+            input.nextLine();
+        }
+    }
+
+    public static boolean pauseForNextPage(Scanner input, int currentPage, int totalPages) {
+        System.out.println();
+        System.out.print(ConsoleTheme.muted("  Page " + currentPage + "/" + totalPages
+                + " - Press Enter for next page, or type 'back' to return: "));
+        System.out.flush();
+        if (!input.hasNextLine()) {
+            return false;
+        }
+        return !isBack(input.nextLine());
+    }
 }
