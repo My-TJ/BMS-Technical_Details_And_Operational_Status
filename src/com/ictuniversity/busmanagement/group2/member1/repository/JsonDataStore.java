@@ -253,6 +253,7 @@ public class JsonDataStore implements DataStore, BusRepository, MaintenanceRepos
         } else {
             json.append(seating == null ? "null" : quote(seating));
         }
+        json.append(',');
 
         field(json, "operationalStatus", bus.getOperationalStatus());
         field(json, "reasonForUnavailability", bus.getReasonForUnavailability());
