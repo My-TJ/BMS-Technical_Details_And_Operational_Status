@@ -32,45 +32,49 @@ history.
 ├── run.bat
 ├── run.sh
 ├── src/
-│   └── com/
-│       └── ictuniversity/
-│           └── busmanagement/
-│               ├── ...
-│               └── group2/
-│                   ├── Bus.java
-│                   ├── BusManager.java
-│                   ├── MaintenanceRecord.java
-│                   └── Main.java
+│   └── com/ictuniversity/busmanagement/group2/
+│       ├── member1/
+│       │   ├── AppConfig.java
+│       │   ├── domain/
+│       │   │   ├── Bus.java
+│       │   │   ├── MaintenanceRecord.java
+│       │   │   └── status/value classes
+│       │   └── repository/
+│       ├── member2/
+│       │   ├── ApplicationBootstrap.java
+│       │   └── service/
+│       ├── member3/
+│       │   ├── Main.java
+│       │   └── console/
+│       └── member4/
+│           ├── report/
+│           └── test/
 └── .gitignore
 ```
 
-The source tree above retains the package layout shown in the project
-documentation. The `build/` directory is generated when the application
-is compiled; it does not need to be present in the repository.
+The legacy implementation files have been removed from the root `group2` package. `src/member1` through `src/member4` responsibilities are represented as `member1` through `member4` beneath the project package. The `build/` directory is generated during compilation and does not need to be committed.
 
 ## Classes
 
 ### `Main`
 
-Provides the text-based menu and handles user input.
+Starts the application through `ApplicationBootstrap`.
 
 ### `Bus`
 
-Stores the bus ID, fuel type, engine details, engine power, fuel
-consumption, information source, verification date, operational status,
-and reason for unavailability.
-
-New buses initially have the status **In Service**.
-
-### `BusManager`
-
-Uses `ArrayList` collections to add and search buses, update records,
-manage operational status, record maintenance, and display data.
+Stores the bus ID, technical specification fields, verification information, operational status, and unavailability reason.
 
 ### `MaintenanceRecord`
 
-Stores the bus ID, maintenance date and type, repair description,
-replaced parts, downtime, and information source.
+Stores the bus ID, maintenance date and type, repair description, replaced parts, downtime, and information source.
+
+### `ConsoleMenu`
+
+Displays the menu and dispatches user operations to `BusService` and the console helpers.
+
+### `BusService`
+
+Coordinates in-memory bus and maintenance operations without printing directly to the console.
 
 ## Requirements
 
@@ -314,16 +318,40 @@ Verification Date: [DD/MM/YYYY]
     not be committed to the repository. Add `/build/` to `.gitignore` to
     exclude it from Git tracking.
 
+## Member Build Scripts
+
+Each member has a dedicated build script inside their source folder:
+
+``` bash
+src/com/ictuniversity/busmanagement/group2/member1/build.sh
+src/com/ictuniversity/busmanagement/group2/member2/build.sh
+src/com/ictuniversity/busmanagement/group2/member3/build.sh
+src/com/ictuniversity/busmanagement/group2/member4/build.sh
+```
+
+Running a script creates the corresponding JAR alongside the script:
+
+- `member1/member1.jar` — domain model and repository classes
+- `member2/member2.jar` — business service classes
+- `member3/member3.jar` — executable application assembly
+- `member4/member4.jar` — report and test classes
+
+Run Member 3's executable JAR with:
+
+``` bash
+java -jar src/com/ictuniversity/busmanagement/group2/member3/member3.jar
+```
+
 ## Repository Restructuring and Four-Member Work Plan
 
-The source tree now includes a package skeleton for a staged, layered refactor. It is scaffolding only: no implementation work has been started in the new classes.
+The original implementation has been extracted into the four member folders. The old `Bus`, `MaintenanceRecord`, `BusManager`, and `Main` implementations are no longer kept separately in the root `group2` package.
 
-- **Member 1 — Domain Model and Data:** `domain/`, `repository/`, and `app/AppConfig.java`
-- **Member 2 — Business Logic:** `service/`, `report/ReportService.java`, and compatibility integration for `BusManager`
-- **Member 3 — Console Interface:** `console/` and menu/startup extraction from `Main.java`
-- **Member 4 — Quality and Documentation:** `test/`, `report/CsvExporter.java`, README, JavaDoc, build validation, and test evidence
+- **Member 1 — Domain Model and Data:** `src/com/ictuniversity/busmanagement/group2/member1/` contains domain models and persistence scaffolds.
+- **Member 2 — Business Logic:** `src/com/ictuniversity/busmanagement/group2/member2/` contains application bootstrap and business services.
+- **Member 3 — Console Interface:** `src/com/ictuniversity/busmanagement/group2/member3/` contains the application entry point and console classes.
+- **Member 4 — Quality and Documentation:** `src/com/ictuniversity/busmanagement/group2/member4/` contains report and test scaffolds.
 
-Existing `Bus`, `MaintenanceRecord`, `BusManager`, and `Main` classes remain in place for compatibility and carry migration comments at the top of each file. `BusManager` should become a small compatibility facade, while `Main` should delegate to the application and console packages.
+Legacy console behavior now uses `ConsoleMenu`, `ConsolePrompts`, `ConsoleFormatter`, `InputValidator`, and `ConsoleInputReader`. Business operations are coordinated by `BusService`, `MaintenanceService`, and `OperationalStatusService`. Domain records are maintained under the `member1/domain` package.
 
 ## Author
 
