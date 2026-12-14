@@ -43,8 +43,17 @@ javac -d "%BUILD_DIR%" @"%SOURCES_FILE%"
 if errorlevel 1 goto failed
 del "%SOURCES_FILE%"
 
+rem Create the JAR file
+set "JAR_FILE=%~dp0BusManagementApp.jar"
+if exist "%JAR_FILE%" del "%JAR_FILE%"
+if errorlevel 1 goto failed
+echo Main-Class: com.ictuniversity.busmanagement.group2.Main > manifest.txt
+jar cfm "%JAR_FILE%" manifest.txt -C "%BUILD_DIR%" .
+if errorlevel 1 goto failed
+del manifest.txt
+
 rem Run the app, preserve its exit code, and keep the console open for the user.
-java -cp "%BUILD_DIR%" com.ictuniversity.busmanagement.group2.Main
+java -jar "%JAR_FILE%"
 set "APP_EXIT=%ERRORLEVEL%"
 pause
 exit /b %APP_EXIT%

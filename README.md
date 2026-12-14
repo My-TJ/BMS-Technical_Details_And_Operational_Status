@@ -365,3 +365,28 @@ Legacy console behavior now uses `ConsoleMenu`, `ConsolePrompts`, `ConsoleFormat
 
 Group 2 -- ICT University
 
+## Complete Project Build and Run
+
+The root scripts combine every member implementation into one application:
+
+``` bash
+./build.sh
+./run.sh
+```
+
+`build.sh` recompiles every Java source under `src/` and creates `BusManagementGroup2.jar`. `run.sh` builds automatically when needed and launches the complete JAR.
+
+On Windows, run `run.bat` to compile all sources and start the complete application. The executable JAR can also be started directly:
+
+``` bash
+java -jar BusManagementGroup2.jar
+```
+
+## Windows JAR Build
+
+On Windows, run `build.bat` to compile every source file under `src/` and create `BusManagementGroup2.jar` in the project root without starting the application.
+
+``` text
+build.bat
+```
+

@@ -13,15 +13,17 @@ echo "Finding the project directory so the script works from any current directo
 SOURCE_DIR="src"
 BUILD_DIR="build"
 
+# Check if the executable JAR file exists, if not build the project.
 if [ ! -f "BusManagementGroup2.jar" ]; then
-    echo "Executable JAR file not found. Please run build.sh first."
-    exit 1
+    echo "Executable JAR file not found. Building the project..."
+    ./build.sh
 fi
 
+# Check if the build directory exists, if not build the project.
 if [ ! -d "$BUILD_DIR" ]; then
-    echo "Build directory not found. Please run build.sh first."
-    exit 1
+    echo "Build directory not found. Building the project..."
+    ./build.sh
 fi
 
 # Start the application's main class.
-java -cp "$BUILD_DIR" com.ictuniversity.busmanagement.group2.Main
+java -jar BusManagementGroup2.jar
