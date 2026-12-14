@@ -342,6 +342,14 @@ Run Member 3's executable JAR with:
 java -jar src/com/ictuniversity/busmanagement/group2/member3/member3.jar
 ```
 
+Run Member 4's standalone test suite with:
+
+``` bash
+java -jar src/com/ictuniversity/busmanagement/group2/member4/member4.jar
+```
+
+Member 4 also provides `ReportService` and `CsvExporter` for printable summaries and CSV export. The test suite covers bus validation, duplicate IDs, case-insensitive search, status updates, JSON round trips, maintenance validation, and maintenance history.
+
 ## Repository Restructuring and Four-Member Work Plan
 
 The original implementation has been extracted into the four member folders. The old `Bus`, `MaintenanceRecord`, `BusManager`, and `Main` implementations are no longer kept separately in the root `group2` package.

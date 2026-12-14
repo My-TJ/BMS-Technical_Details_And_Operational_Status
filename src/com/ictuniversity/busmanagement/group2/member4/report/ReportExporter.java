@@ -1,8 +1,12 @@
 package com.ictuniversity.busmanagement.group2.report;
 
-/**
- * Member 4 scaffold: common report/export boundary for future text, CSV, or PDF formats.
- */
+import com.ictuniversity.busmanagement.group2.domain.Bus;
+import com.ictuniversity.busmanagement.group2.domain.MaintenanceRecord;
+import java.nio.file.Path;
+import java.util.List;
+
+/** Export boundary for bus and maintenance reports. */
 public interface ReportExporter {
-    // TODO [Member 4]: declare export operations after report requirements are finalized.
+    Path exportBuses(List<Bus> buses, Path destination) throws Exception;
+    Path exportMaintenance(List<MaintenanceRecord> records, Path destination) throws Exception;
 }
