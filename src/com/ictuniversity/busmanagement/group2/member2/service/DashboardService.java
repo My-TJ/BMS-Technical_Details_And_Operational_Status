@@ -9,6 +9,7 @@ import java.util.Map;
 public class DashboardService {
     private final Map<String, Integer> counts;
 
+    /** Initializes dashboard status counters to zero. */
     public DashboardService() {
         counts = new LinkedHashMap<>();
         counts.put("In Service", 0);
@@ -16,6 +17,12 @@ public class DashboardService {
         counts.put("Under Maintenance/Repair", 0);
     }
 
+    /**
+     * Computes bus counts grouped by operational status.
+     *
+     * @param buses list of buses to summarize; may be {@code null}
+     * @return map of operational status display name to bus count
+     */
     public Map<String, Integer> summarize(List<Bus> buses) {
         counts.put("In Service", 0);
         counts.put("Out of Service", 0);
@@ -31,6 +38,12 @@ public class DashboardService {
         return counts;
     }
 
+    /**
+     * Returns the total number of buses in the given list.
+     *
+     * @param buses list of buses; may be {@code null}
+     * @return total bus count, or {@code 0} if {@code buses} is {@code null}
+     */
     public int getTotal(List<Bus> buses) {
         return buses == null ? 0 : buses.size();
     }

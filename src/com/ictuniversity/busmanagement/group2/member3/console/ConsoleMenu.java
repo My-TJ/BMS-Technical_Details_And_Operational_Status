@@ -33,6 +33,11 @@ public class ConsoleMenu {
     private final DashboardService dashboardService;
     private final DataImportService importService;
 
+    /**
+     * Creates a {@link ConsoleMenu} backed by the given {@link BusService}.
+     *
+     * @param busService service used for bus and maintenance operations
+     */
     public ConsoleMenu(BusService busService) {
         this.busService = busService;
         this.maintenanceService = new MaintenanceService();
@@ -41,6 +46,11 @@ public class ConsoleMenu {
         this.importService = new DataImportService();
     }
 
+    /**
+     * Runs the interactive main menu loop until the user chooses to exit.
+     *
+     * @param input scanner reading user input
+     */
     public void run(Scanner input) {
         busService.loadPreloadedBuses();
         boolean running = true;

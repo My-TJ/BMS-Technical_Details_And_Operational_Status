@@ -25,9 +25,13 @@ import org.xml.sax.InputSource;
 
 /** Parses external JSON, CSV, and Excel XML files into validated bus and maintenance data. */
 public class DataImportService {
+    /** Strategy for handling existing records during an import. */
     public enum ImportMode {
+        /** Add new records and update existing buses. */
         MERGE,
+        /** Add new records and skip buses that already exist. */
         SKIP_EXISTING,
+        /** Replace all existing data with the imported dataset. */
         REPLACE
     }
 
@@ -39,6 +43,15 @@ public class DataImportService {
         private final List<MaintenanceRecord> maintenanceRecords;
         private final List<String> warnings;
 
+        /**
+         * Creates an import preview.
+         *
+         * @param sourcePath path to the imported file
+         * @param format detected file format (e.g. {@code "CSV"} or {@code "JSON"})
+         * @param buses parsed bus records
+         * @param maintenanceRecords parsed maintenance records
+         * @param warnings non-fatal parse warnings
+         */
         public ImportPreview(Path sourcePath, String format, List<Bus> buses,
                              List<MaintenanceRecord> maintenanceRecords, List<String> warnings) {
             this.sourcePath = sourcePath;
@@ -48,11 +61,17 @@ public class DataImportService {
             this.warnings = Collections.unmodifiableList(new ArrayList<>(warnings));
         }
 
+        /** @return path to the source file */
         public Path getSourcePath() { return sourcePath; }
+        /** @return detected file format */
         public String getFormat() { return format; }
+        /** @return unmodifiable list of parsed buses */
         public List<Bus> getBuses() { return buses; }
+        /** @return unmodifiable list of parsed maintenance records */
         public List<MaintenanceRecord> getMaintenanceRecords() { return maintenanceRecords; }
+        /** @return unmodifiable list of non-fatal warnings */
         public List<String> getWarnings() { return warnings; }
+        /** @return {@code true} if no buses or maintenance records were parsed */
         public boolean isEmpty() { return buses.isEmpty() && maintenanceRecords.isEmpty(); }
     }
 
@@ -65,6 +84,16 @@ public class DataImportService {
         private final int maintenanceAdded;
         private final int maintenanceSkipped;
 
+        /**
+         * Creates an import summary.
+         *
+         * @param busesAdded number of new buses added
+         * @param busesUpdated number of existing buses updated
+         * @param busesSkipped number of buses skipped
+         * @param stubBusesCreated number of placeholder buses created for maintenance records
+         * @param maintenanceAdded number of maintenance records added
+         * @param maintenanceSkipped number of maintenance records skipped
+         */
         public ImportSummary(int busesAdded, int busesUpdated, int busesSkipped,
                              int stubBusesCreated, int maintenanceAdded, int maintenanceSkipped) {
             this.busesAdded = busesAdded;
@@ -75,13 +104,20 @@ public class DataImportService {
             this.maintenanceSkipped = maintenanceSkipped;
         }
 
+        /** @return number of new buses added */
         public int getBusesAdded() { return busesAdded; }
+        /** @return number of existing buses updated */
         public int getBusesUpdated() { return busesUpdated; }
+        /** @return number of buses skipped */
         public int getBusesSkipped() { return busesSkipped; }
+        /** @return number of stub buses created */
         public int getStubBusesCreated() { return stubBusesCreated; }
+        /** @return number of maintenance records added */
         public int getMaintenanceAdded() { return maintenanceAdded; }
+        /** @return number of maintenance records skipped */
         public int getMaintenanceSkipped() { return maintenanceSkipped; }
 
+        /** @return human-readable summary of the import counts */
         public String formatSummary() {
             return "Import complete: "
                     + busesAdded + " bus(es) added, "
@@ -94,6 +130,13 @@ public class DataImportService {
         }
     }
 
+    /**
+     * Parses a CSV or JSON file into an {@link ImportPreview} without modifying stored data.
+     *
+     * @param filePath path to the file to parse
+     * @return {@link ImportPreview} containing parsed records and any warnings
+     * @throws Exception if the file cannot be read or parsed
+     */
     public ImportPreview parseFile(Path filePath) throws Exception {
         if (filePath == null) {
             throw new IllegalArgumentException("Import file path is required.");

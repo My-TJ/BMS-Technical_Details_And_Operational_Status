@@ -10,6 +10,13 @@ public class DowntimePeriod {
     private final LocalDate startDate;
     private final LocalDate endDate;
 
+    /**
+     * Creates a validated downtime period from start and end date strings in {@code DD/MM/YYYY} format.
+     *
+     * @param startDate start date string ({@code DD/MM/YYYY})
+     * @param endDate end date string ({@code DD/MM/YYYY})
+     * @throws IllegalArgumentException if either date is missing, invalid, or {@code endDate} precedes {@code startDate}
+     */
     public DowntimePeriod(String startDate, String endDate) {
         this.startDate = parse(startDate, "start");
         this.endDate = parse(endDate, "end");
@@ -18,7 +25,9 @@ public class DowntimePeriod {
         }
     }
 
+    /** @return the downtime start date */
     public LocalDate getStartDate() { return startDate; }
+    /** @return the downtime end date */
     public LocalDate getEndDate() { return endDate; }
 
     private static LocalDate parse(String value, String fieldName) {

@@ -1,1 +1,7 @@
 com.ictuniversity.busmanagement.group2
+com.ictuniversity.busmanagement.group2.app
+com.ictuniversity.busmanagement.group2.console
+com.ictuniversity.busmanagement.group2.domain
+com.ictuniversity.busmanagement.group2.report
+com.ictuniversity.busmanagement.group2.repository
+com.ictuniversity.busmanagement.group2.service

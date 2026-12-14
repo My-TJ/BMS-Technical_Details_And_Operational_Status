@@ -11,7 +11,13 @@ import java.time.format.DateTimeFormatter;
  * Member 1 scaffold: timestamped backup creation before destructive persistence writes.
  */
 public class BackupService {
-    /** Creates timestamped backups before data replacement. */
+    /**
+     * Creates a timestamped {@code .bak} copy of the given source file in the same directory.
+     *
+     * @param source path to the existing file to back up
+     * @return the path to the created backup file
+     * @throws IOException if the source file does not exist or copying fails
+     */
     public Path createBackup(Path source) throws IOException {
         if (!Files.exists(source)) {
             throw new IOException("Cannot back up missing file: " + source);

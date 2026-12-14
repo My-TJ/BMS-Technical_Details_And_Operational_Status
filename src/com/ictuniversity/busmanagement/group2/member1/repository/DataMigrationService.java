@@ -9,7 +9,11 @@ import java.util.List;
 public class DataMigrationService {
     // TODO [Member 1]: add version detection and migrations while preserving old backups.
 
-    /** Applies compatibility migrations to loaded bus records. */
+    /**
+     * Applies compatibility migrations to loaded bus records.
+     *
+     * @param buses list of buses to migrate; ignored if {@code null}
+     */
     public void migrate(List<Bus> buses) {
         if (buses == null) {
             return;

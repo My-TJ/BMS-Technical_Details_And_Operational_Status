@@ -11,11 +11,22 @@ import java.nio.file.Path;
 
 /** Standalone tests for JSON, CSV, and Excel XML file imports. */
 public class DataImportServiceTest {
+    /**
+     * Entry point for running {@link DataImportService} tests standalone.
+     *
+     * @param args command-line arguments (unused)
+     * @throws Exception if any test fails
+     */
     public static void main(String[] args) throws Exception {
         testCase();
         System.out.println("DataImportServiceTest passed");
     }
 
+    /**
+     * Executes {@link DataImportService} test assertions.
+     *
+     * @throws Exception if any assertion fails
+     */
     public static void testCase() throws Exception {
         Path storeFile = Files.createTempFile("import-store", ".json");
         Files.write(storeFile, "{\"buses\":[]}".getBytes(StandardCharsets.UTF_8));

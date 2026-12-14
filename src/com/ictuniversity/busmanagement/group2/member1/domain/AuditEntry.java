@@ -10,6 +10,15 @@ public class AuditEntry {
     private final String actor;
     private final LocalDateTime changedAt;
 
+    /**
+     * Creates a new audit entry recording a field modification.
+     *
+     * @param fieldName name of the modified field (required)
+     * @param previousValue value before the change
+     * @param newValue value after the change
+     * @param actor identifier of the user or system performing the change
+     * @throws IllegalArgumentException if {@code fieldName} is null or blank
+     */
     public AuditEntry(String fieldName, String previousValue, String newValue, String actor) {
         if (fieldName == null || fieldName.trim().isEmpty()) {
             throw new IllegalArgumentException("Audit field name is required.");
@@ -21,9 +30,14 @@ public class AuditEntry {
         this.changedAt = LocalDateTime.now();
     }
 
+    /** @return the name of the modified field */
     public String getFieldName() { return fieldName; }
+    /** @return the value before the change */
     public String getPreviousValue() { return previousValue; }
+    /** @return the value after the change */
     public String getNewValue() { return newValue; }
+    /** @return the actor who performed the change */
     public String getActor() { return actor; }
+    /** @return the timestamp when the change occurred */
     public LocalDateTime getChangedAt() { return changedAt; }
 }

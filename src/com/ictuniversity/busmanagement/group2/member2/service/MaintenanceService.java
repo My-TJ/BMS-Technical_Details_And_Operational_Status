@@ -15,10 +15,17 @@ import java.util.Map;
 public class MaintenanceService {
     private final List<MaintenanceRecord> records;
 
+    /** Creates an empty {@link MaintenanceService}. */
     public MaintenanceService() {
         this.records = new ArrayList<>();
     }
 
+    /**
+     * Validates all required fields and date format of a maintenance record.
+     *
+     * @param record maintenance record to validate
+     * @return {@link ValidationResult} containing any field-level errors
+     */
     public ValidationResult validate(MaintenanceRecord record) {
         Map<String, String> errors = new LinkedHashMap<>();
         if (record == null) {
@@ -42,6 +49,12 @@ public class MaintenanceService {
         return errors.isEmpty() ? ValidationResult.valid() : ValidationResult.invalid(errors);
     }
 
+    /**
+     * Validates a maintenance record and wraps the outcome in an {@link OperationResult}.
+     *
+     * @param record maintenance record to validate
+     * @return {@link OperationResult} indicating success or combined validation errors
+     */
     public OperationResult validateForOperation(MaintenanceRecord record) {
         ValidationResult result = validate(record);
         return result.isValid()
@@ -49,16 +62,33 @@ public class MaintenanceService {
                 : OperationResult.failure(result.getCombinedMessage());
     }
 
-    /** Kept for compatibility with the existing console flow. */
+    /**
+     * Kept for compatibility with the existing console flow.
+     *
+     * @param record maintenance record to validate
+     * @param compatibility unused compatibility flag
+     * @return {@link OperationResult} from {@link #validateForOperation(MaintenanceRecord)}
+     */
     public OperationResult validate(MaintenanceRecord record, boolean compatibility) {
         return validateForOperation(record);
     }
 
+    /**
+     * Replaces all stored maintenance records with the given list.
+     *
+     * @param maintenanceRecords new list of maintenance records; may be {@code null}
+     */
     public void replaceAll(List<MaintenanceRecord> maintenanceRecords) {
         records.clear();
         if (maintenanceRecords != null) records.addAll(maintenanceRecords);
     }
 
+    /**
+     * Validates and adds a new maintenance record.
+     *
+     * @param record maintenance record to add
+     * @return {@link OperationResult} indicating success or validation failure
+     */
     public OperationResult add(MaintenanceRecord record) {
         OperationResult result = validateForOperation(record);
         if (!result.isSuccessful()) return result;
@@ -66,6 +96,12 @@ public class MaintenanceService {
         return OperationResult.success("Maintenance record added successfully.");
     }
 
+    /**
+     * Deletes all maintenance records for the specified bus ID.
+     *
+     * @param busId bus identifier
+     * @return {@link OperationResult} indicating whether any records were removed
+     */
     public OperationResult delete(String busId) {
         if (busId == null || busId.trim().isEmpty()) {
             return OperationResult.failure("Bus ID is required.");
@@ -77,6 +113,12 @@ public class MaintenanceService {
                 : OperationResult.failure("No maintenance records found for bus ID: " + busId);
     }
 
+    /**
+     * Returns maintenance records for a specific bus, sorted newest first.
+     *
+     * @param busId bus identifier
+     * @return unmodifiable list of matching maintenance records
+     */
     public List<MaintenanceRecord> getHistory(String busId) {
         List<MaintenanceRecord> history = new ArrayList<>();
         if (busId == null) return Collections.unmodifiableList(history);
@@ -88,6 +130,11 @@ public class MaintenanceService {
         return Collections.unmodifiableList(history);
     }
 
+    /**
+     * Returns all maintenance records sorted by maintenance date, newest first.
+     *
+     * @return unmodifiable sorted list of all maintenance records
+     */
     public List<MaintenanceRecord> getAllSortedByDate() {
         List<MaintenanceRecord> sorted = new ArrayList<>(records);
         Collections.sort(sorted, (left, right) ->
@@ -95,6 +142,11 @@ public class MaintenanceService {
         return Collections.unmodifiableList(sorted);
     }
 
+    /**
+     * Returns an unmodifiable snapshot of all maintenance records.
+     *
+     * @return unmodifiable list of all maintenance records
+     */
     public List<MaintenanceRecord> getAll() {
         return Collections.unmodifiableList(new ArrayList<>(records));
     }

@@ -16,6 +16,7 @@ public class BusService {
     private final BusRepository busRepository;
     private final MaintenanceRepository maintenanceRepository;
 
+    /** Creates a {@link BusService} backed by the default {@link JsonDataStore}. */
     public BusService() {
         JsonDataStore dataStore = new JsonDataStore();
         this.busRepository = dataStore;
@@ -23,12 +24,19 @@ public class BusService {
         loadFromRepositories();
     }
 
+    /**
+     * Creates a {@link BusService} with explicit bus and maintenance repositories.
+     *
+     * @param busRepository repository for bus records
+     * @param maintenanceRepository repository for maintenance records
+     */
     public BusService(BusRepository busRepository,
                       MaintenanceRepository maintenanceRepository) {
         this.busRepository = busRepository;
         this.maintenanceRepository = maintenanceRepository;
     }
 
+    /** Populates sample preloaded buses if the bus repository is currently empty. */
     public void loadPreloadedBuses() {
         if (busRepository.findAll().isEmpty()) {
             Bus yutong = new Bus("BUS-YUTONG-01");
@@ -72,6 +80,12 @@ public class BusService {
         }
     }
 
+    /**
+     * Validates and adds a new bus to the repository.
+     *
+     * @param bus bus to add
+     * @return {@link OperationResult} indicating success or failure
+     */
     public OperationResult addBus(Bus bus) {
         if (bus == null) return OperationResult.failure("Bus is required.");
         try {
@@ -93,10 +107,28 @@ public class BusService {
                 : persistence;
     }
 
+    /**
+     * Finds a bus by its unique identifier.
+     *
+     * @param busId bus identifier
+     * @return matching {@link Bus}, or {@code null} if not found
+     */
     public Bus findBus(String busId) {
         return busRepository.findById(busId);
     }
 
+    /**
+     * Updates technical details for an existing bus.
+     *
+     * @param busId bus identifier
+     * @param fuelType fuel type
+     * @param engineDetails engine details
+     * @param enginePower engine power rating
+     * @param fuelConsumption fuel consumption rate
+     * @param infoSource information source
+     * @param verificationDate verification date
+     * @return {@link OperationResult} indicating success or failure
+     */
     public OperationResult updateTechnicalDetails(String busId, String fuelType,
             String engineDetails, String enginePower, String fuelConsumption,
             String infoSource, String verificationDate) {
@@ -122,6 +154,12 @@ public class BusService {
     }
 
     /** Persists a full technical/profile update for an existing bus. */
+    /**
+     * Persists an updated bus record.
+     *
+     * @param bus updated bus
+     * @return {@link OperationResult} indicating success or failure
+     */
     public OperationResult saveUpdatedBus(Bus bus) {
         if (bus == null || findBus(bus.getBusId()) == null) {
             return OperationResult.failure("No record found for bus ID: " + (bus == null ? "" : bus.getBusId()));
@@ -141,6 +179,13 @@ public class BusService {
     }
 
     /** Applies a parsed external file import using the requested conflict mode. */
+    /**
+     * Imports buses and maintenance records from a parsed {@link DataImportService.ImportPreview}.
+     *
+     * @param preview parsed import preview
+     * @param mode import conflict-handling mode
+     * @return {@link DataImportService.ImportSummary} with counts of added, updated, and skipped records
+     */
     public DataImportService.ImportSummary importData(
             DataImportService.ImportPreview preview,
             DataImportService.ImportMode mode) {
@@ -247,6 +292,16 @@ public class BusService {
         return value != null && !value.trim().isEmpty();
     }
 
+    /**
+     * Updates the operational status and unavailability reason of a bus.
+     *
+     * @param busId bus identifier
+     * @param newStatus new operational status display name
+     * @param reason reason for unavailability (required when not "In Service")
+     * @param infoSource information source
+     * @param verificationDate verification date
+     * @return {@link OperationResult} indicating success or failure
+     */
     public OperationResult updateOperationalStatus(String busId, String newStatus,
             String reason, String infoSource, String verificationDate) {
         Bus bus = findBus(busId);
@@ -281,6 +336,12 @@ public class BusService {
                 : persistence;
     }
 
+    /**
+     * Deletes a bus and its associated maintenance records.
+     *
+     * @param busId bus identifier
+     * @return {@link OperationResult} indicating success or failure
+     */
     public OperationResult deleteBus(String busId) {
         if (busId == null || busId.trim().isEmpty()) {
             return OperationResult.failure("Bus ID is required.");
@@ -293,6 +354,12 @@ public class BusService {
         return OperationResult.success("Bus record deleted successfully.");
     }
 
+    /**
+     * Records a new maintenance entry for an existing bus.
+     *
+     * @param record maintenance record to add
+     * @return {@link OperationResult} indicating success or failure
+     */
     public OperationResult recordMaintenance(MaintenanceRecord record) {
         if (record == null) return OperationResult.failure("Maintenance record is required.");
         try {
@@ -310,6 +377,13 @@ public class BusService {
         return persistMaintenance();
     }
 
+    /**
+     * Updates an existing maintenance record.
+     *
+     * @param oldRecord existing maintenance record to replace
+     * @param newRecord new maintenance record data
+     * @return {@link OperationResult} indicating success or failure
+     */
     public OperationResult updateMaintenance(MaintenanceRecord oldRecord,
                                              MaintenanceRecord newRecord) {
         if (oldRecord == null || newRecord == null) {
@@ -334,6 +408,12 @@ public class BusService {
         return OperationResult.failure("Maintenance record was not found.");
     }
 
+    /**
+     * Deletes all maintenance records for a given bus.
+     *
+     * @param busId bus identifier
+     * @return {@link OperationResult} indicating success or failure
+     */
     public OperationResult deleteMaintenance(String busId) {
         if (!maintenanceRepository.deleteMaintenanceByBusId(busId)) {
             return OperationResult.failure("No maintenance records found for bus ID: " + busId);
@@ -341,6 +421,12 @@ public class BusService {
         return persistMaintenance();
     }
 
+    /**
+     * Searches buses by space-separated keywords across all bus fields.
+     *
+     * @param query search query string
+     * @return list of matching buses
+     */
     public List<Bus> searchBuses(String query) {
         if (query == null || query.trim().isEmpty()) return getAllBuses();
         String[] tokens = query.trim().toLowerCase().split("\\s+");
@@ -359,6 +445,12 @@ public class BusService {
         return Collections.unmodifiableList(matches);
     }
 
+    /**
+     * Searches maintenance records by space-separated keywords across all fields.
+     *
+     * @param query search query string
+     * @return list of matching maintenance records
+     */
     public List<MaintenanceRecord> searchMaintenance(String query) {
         if (query == null || query.trim().isEmpty()) return getAllMaintenanceRecords();
         String[] tokens = query.trim().toLowerCase().split("\\s+");
@@ -390,6 +482,11 @@ public class BusService {
         return true;
     }
 
+    /**
+     * Returns all buses in the repository.
+     *
+     * @return list of all buses
+     */
     public List<Bus> getAllBuses() {
         List<Bus> sorted = new ArrayList<>(busRepository.findAll());
         Collections.sort(sorted, Comparator.comparing(Bus::getBusId,
@@ -397,6 +494,12 @@ public class BusService {
         return Collections.unmodifiableList(sorted);
     }
 
+    /**
+     * Returns maintenance history for a specific bus.
+     *
+     * @param busId bus identifier
+     * @return list of maintenance records for the bus
+     */
     public List<MaintenanceRecord> getMaintenanceHistory(String busId) {
         List<MaintenanceRecord> history = new ArrayList<>(
                 maintenanceRepository.findMaintenanceByBusId(busId));
@@ -405,11 +508,21 @@ public class BusService {
         return Collections.unmodifiableList(history);
     }
 
+    /**
+     * Returns all maintenance records across all buses.
+     *
+     * @return list of all maintenance records
+     */
     public List<MaintenanceRecord> getAllMaintenanceRecords() {
         return Collections.unmodifiableList(new ArrayList<>(
                 maintenanceRepository.findAllMaintenanceRecords()));
     }
 
+    /**
+     * Returns the total number of stored buses.
+     *
+     * @return bus count
+     */
     public int getBusCount() {
         return busRepository.findAll().size();
     }
@@ -448,6 +561,15 @@ public class BusService {
         return OperationResult.success("Maintenance information saved successfully.");
     }
 
+    /**
+     * Filters and sorts buses by the specified field and order.
+     *
+     * @param field field name to filter on (optional)
+     * @param value filter text (optional)
+     * @param sortField field name to sort by (optional)
+     * @param ascending {@code true} for ascending order, {@code false} for descending
+     * @return filtered and sorted list of buses
+     */
     public List<Bus> filterAndSortBuses(String field, String value, String sortField, boolean ascending) {
         List<Bus> filtered = new ArrayList<>();
         String normalizedValue = value == null ? "" : value.trim().toLowerCase();
@@ -493,6 +615,15 @@ public class BusService {
         return value == null ? "" : value.trim();
     }
 
+    /**
+     * Filters and sorts maintenance records by the specified field and order.
+     *
+     * @param field field name to filter on (optional)
+     * @param value filter text (optional)
+     * @param sortField field name to sort by (optional)
+     * @param ascending {@code true} for ascending order, {@code false} for descending
+     * @return filtered and sorted list of maintenance records
+     */
     public List<MaintenanceRecord> filterAndSortMaintenance(String field, String value,
                                                                String sortField, boolean ascending) {
         List<MaintenanceRecord> filtered = new ArrayList<>();

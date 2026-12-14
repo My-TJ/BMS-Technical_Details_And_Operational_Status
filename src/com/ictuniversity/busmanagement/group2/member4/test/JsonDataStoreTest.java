@@ -8,11 +8,22 @@ import java.util.List;
 
 /** Standalone tests for JSON load/save and migration behavior. */
 public class JsonDataStoreTest {
+    /**
+     * Entry point for running {@link JsonDataStore} tests standalone.
+     *
+     * @param args command-line arguments (unused)
+     * @throws Exception if any test fails
+     */
     public static void main(String[] args) throws Exception {
         testCase();
         System.out.println("JsonDataStoreTest passed");
     }
 
+    /**
+     * Executes {@link JsonDataStore} test assertions.
+     *
+     * @throws Exception if any assertion fails
+     */
     public static void testCase() throws Exception {
         Path temp = Files.createTempFile("json-data-store-test", ".json");
         Files.write(temp, ("{\"buses\":[{\"busId\":\"BUS-JSON-01\",\"make\":\"Yutong\","

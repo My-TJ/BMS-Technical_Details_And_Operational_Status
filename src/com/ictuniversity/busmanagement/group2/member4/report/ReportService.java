@@ -9,15 +9,27 @@ import java.util.List;
 public class ReportService {
     private final ReportExporter exporter;
 
+    /** Creates a {@link ReportService} using the default {@link CsvExporter}. */
     public ReportService() {
         this.exporter = new CsvExporter();
     }
 
+    /**
+     * Creates a {@link ReportService} with the specified {@link ReportExporter}.
+     *
+     * @param exporter exporter implementation to use
+     */
     public ReportService(ReportExporter exporter) {
         if (exporter == null) throw new IllegalArgumentException("Exporter is required.");
         this.exporter = exporter;
     }
 
+    /**
+     * Generates a formatted text summary report for the given buses.
+     *
+     * @param buses list of buses to include
+     * @return formatted report string
+     */
     public String generateBusReport(List<Bus> buses) {
         StringBuilder report = new StringBuilder();
         report.append("ICT UNIVERSITY BUS MANAGEMENT SYSTEM\n");
@@ -40,6 +52,12 @@ public class ReportService {
         return report.toString();
     }
 
+    /**
+     * Generates a formatted text summary report for the given maintenance records.
+     *
+     * @param records list of maintenance records to include
+     * @return formatted report string
+     */
     public String generateMaintenanceReport(List<MaintenanceRecord> records) {
         StringBuilder report = new StringBuilder();
         report.append("ICT UNIVERSITY MAINTENANCE HISTORY REPORT\n");
@@ -61,18 +79,52 @@ public class ReportService {
         return report.toString();
     }
 
+    /**
+     * Exports all fields of the given buses to the destination file.
+     *
+     * @param buses list of buses to export
+     * @param destination output file path
+     * @return path to the written file
+     * @throws Exception if writing fails
+     */
     public Path exportBuses(List<Bus> buses, Path destination) throws Exception {
         return exporter.exportBuses(buses, destination);
     }
 
+    /**
+     * Exports all fields of the given maintenance records to the destination file.
+     *
+     * @param records list of maintenance records to export
+     * @param destination output file path
+     * @return path to the written file
+     * @throws Exception if writing fails
+     */
     public Path exportMaintenance(List<MaintenanceRecord> records, Path destination) throws Exception {
         return exporter.exportMaintenance(records, destination);
     }
 
+    /**
+     * Exports selected fields of the given buses to the destination file.
+     *
+     * @param buses list of buses to export
+     * @param destination output file path
+     * @param fields ordered list of field names to export
+     * @return path to the written file
+     * @throws Exception if writing fails
+     */
     public Path exportBuses(List<Bus> buses, Path destination, List<String> fields) throws Exception {
         return exporter.exportBuses(buses, destination, fields);
     }
 
+    /**
+     * Exports selected fields of the given maintenance records to the destination file.
+     *
+     * @param records list of maintenance records to export
+     * @param destination output file path
+     * @param fields ordered list of field names to export
+     * @return path to the written file
+     * @throws Exception if writing fails
+     */
     public Path exportMaintenance(List<MaintenanceRecord> records, Path destination, List<String> fields) throws Exception {
         return exporter.exportMaintenance(records, destination, fields);
     }

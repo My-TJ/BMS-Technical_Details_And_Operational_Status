@@ -5,11 +5,17 @@ import com.ictuniversity.busmanagement.group2.service.MaintenanceService;
 
 /** Standalone tests for maintenance validation and sorting. */
 public class MaintenanceServiceTest {
+    /**
+     * Entry point for running {@link MaintenanceService} tests standalone.
+     *
+     * @param args command-line arguments (unused)
+     */
     public static void main(String[] args) {
         testCase();
         System.out.println("MaintenanceServiceTest passed");
     }
 
+    /** Executes {@link MaintenanceService} test assertions. */
     public static void testCase() {
         MaintenanceService service = new MaintenanceService();
 

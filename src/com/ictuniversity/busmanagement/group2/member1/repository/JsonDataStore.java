@@ -24,10 +24,16 @@ public class JsonDataStore implements DataStore, BusRepository, MaintenanceRepos
     private final List<Bus> buses;
     private final List<MaintenanceRecord> maintenanceRecords;
 
+    /** Creates a {@link JsonDataStore} using the default application data file path. */
     public JsonDataStore() {
         this(AppConfig.getDataFilePath());
     }
 
+    /**
+     * Creates a {@link JsonDataStore} backed by the specified JSON file.
+     *
+     * @param dataFile path to the JSON data file
+     */
     public JsonDataStore(Path dataFile) {
         this.dataFile = dataFile;
         this.backupService = new BackupService();
@@ -50,7 +56,13 @@ public class JsonDataStore implements DataStore, BusRepository, MaintenanceRepos
         return Collections.unmodifiableList(new ArrayList<>(buses));
     }
 
-    /** Parses a buses.json-compatible payload into the provided target lists. */
+    /**
+     * Parses a {@code buses.json}-compatible payload into the provided target lists.
+     *
+     * @param json JSON string payload
+     * @param targetBuses list to populate with parsed {@link Bus} instances
+     * @param targetRecords list to populate with parsed {@link MaintenanceRecord} instances
+     */
     public void parseJsonInto(String json, List<Bus> targetBuses, List<MaintenanceRecord> targetRecords) {
         if (json == null || json.trim().isEmpty()) {
             return;
