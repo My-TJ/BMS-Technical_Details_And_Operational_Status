@@ -5,8 +5,7 @@ import com.ictuniversity.busmanagement.group2.console.ConsoleMenu;
 import com.ictuniversity.busmanagement.group2.service.BusService;
 
 /**
- * Member 2 + Member 3 scaffold: application dependency setup and startup orchestration.
- * Intended to replace direct construction of shared objects in the legacy Main class.
+ * Creates Member 1, Member 2, and Member 3 dependencies and starts the application.
  */
 public class ApplicationBootstrap {
     /** Creates application dependencies and starts the console application. */

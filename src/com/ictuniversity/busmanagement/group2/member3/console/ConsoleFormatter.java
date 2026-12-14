@@ -47,6 +47,38 @@ public class ConsoleFormatter {
         System.out.println("----------------------------------------");
     }
 
+    public static void printBusTable(java.util.List<Bus> buses) {
+        if (buses == null || buses.isEmpty()) {
+            System.out.println("No buses have been recorded yet.");
+            return;
+        }
+        System.out.println("--------------------------------------------------------------");
+        System.out.printf("%-16s %-12s %-16s %-20s%n",
+                "BUS ID", "MAKE", "MODEL", "STATUS");
+        System.out.println("--------------------------------------------------------------");
+        for (Bus bus : buses) {
+            System.out.printf("%-16s %-12s %-16s %-20s%n",
+                    safe(bus.getBusId()), safe(bus.getMake()), safe(bus.getModel()),
+                    safe(bus.getOperationalStatus()));
+        }
+        System.out.println("--------------------------------------------------------------");
+    }
+
+    public static void printDashboard(java.util.Map<String, Integer> counts) {
+        System.out.println("==================================================");
+        System.out.println("                 STATUS DASHBOARD                 ");
+        System.out.println("==================================================");
+        int total = 0;
+        for (java.util.Map.Entry<String, Integer> entry : counts.entrySet()) {
+            int count = entry.getValue();
+            total += count;
+            System.out.printf("%-24s %d%n", entry.getKey(), count);
+        }
+        System.out.println("--------------------------------------------------");
+        System.out.printf("%-24s %d%n", "Total", total);
+        System.out.println("==================================================");
+    }
+
     private static void printIfAvailable(String label, String value) {
         if (value != null && !value.trim().isEmpty()) {
             System.out.println(label + value);
@@ -56,5 +88,9 @@ public class ConsoleFormatter {
     private static void printValue(String label, String value) {
         System.out.println(label + (value == null || value.trim().isEmpty()
                 ? "Pending confirmation" : value));
+    }
+
+    private static String safe(String value) {
+        return value == null || value.trim().isEmpty() ? "Pending" : value.trim();
     }
 }

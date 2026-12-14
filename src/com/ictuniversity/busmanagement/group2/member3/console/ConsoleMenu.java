@@ -3,6 +3,7 @@ package com.ictuniversity.busmanagement.group2.console;
 import com.ictuniversity.busmanagement.group2.domain.Bus;
 import com.ictuniversity.busmanagement.group2.domain.MaintenanceRecord;
 import com.ictuniversity.busmanagement.group2.service.BusService;
+import com.ictuniversity.busmanagement.group2.service.DashboardService;
 import com.ictuniversity.busmanagement.group2.service.MaintenanceService;
 import com.ictuniversity.busmanagement.group2.service.OperationResult;
 import com.ictuniversity.busmanagement.group2.service.OperationalStatusService;
@@ -14,11 +15,13 @@ public class ConsoleMenu {
     private final BusService busService;
     private final MaintenanceService maintenanceService;
     private final OperationalStatusService statusService;
+    private final DashboardService dashboardService;
 
     public ConsoleMenu(BusService busService) {
         this.busService = busService;
         this.maintenanceService = new MaintenanceService();
         this.statusService = new OperationalStatusService();
+        this.dashboardService = new DashboardService();
     }
 
     public void run(Scanner input) {
@@ -27,7 +30,7 @@ public class ConsoleMenu {
 
         while (running) {
             printMenu();
-            int choice = ConsolePrompts.readNumberInRange(input, "Enter your choice: ", 1, 10);
+            int choice = ConsolePrompts.readNumberInRange(input, "Enter your choice: ", 1, 11);
 
             switch (choice) {
                 case 1: handleAddBus(input); break;
@@ -36,8 +39,7 @@ public class ConsoleMenu {
                     printBus(input.nextLine());
                     break;
                 case 3:
-                    System.out.print("Enter bus identification: ");
-                    printBus(input.nextLine());
+                    searchBuses(input);
                     break;
                 case 4: handleUpdateTechnicalDetails(input); break;
                 case 5: handleUpdateStatus(input); break;
@@ -49,11 +51,14 @@ public class ConsoleMenu {
                 case 8: viewAllBuses(); break;
                 case 9: viewAllMaintenanceRecords(); break;
                 case 10:
+                    ConsoleFormatter.printDashboard(dashboardService.summarize(busService.getAllBuses()));
+                    break;
+                case 11:
                     System.out.println("Exiting Group 2 System. Goodbye!");
                     running = false;
                     break;
                 default:
-                    System.out.println("Invalid choice. Please enter a number from 1 to 10.");
+                    System.out.println("Invalid choice. Please enter a number from 1 to 11.");
             }
         }
     }
@@ -75,7 +80,8 @@ public class ConsoleMenu {
         System.out.println("7. View Maintenance History");
         System.out.println("8. View All Buses");
         System.out.println("9. View All Maintenance Records");
-        System.out.println("10. Exit");
+        System.out.println("10. View Dashboard");
+        System.out.println("11. Exit");
         System.out.println("==================================================");
     }
 
@@ -182,7 +188,7 @@ public class ConsoleMenu {
 
         MaintenanceRecord record = new MaintenanceRecord(busId, date, type,
                 description, parts, downtime, source);
-        OperationResult validation = maintenanceService.validate(record);
+        OperationResult validation = maintenanceService.validateForOperation(record);
         if (!validation.isSuccessful()) {
             printResult(validation);
             return;
@@ -206,14 +212,8 @@ public class ConsoleMenu {
     }
 
     private void viewAllBuses() {
-        List<Bus> buses = busService.getAllBuses();
-        if (buses.isEmpty()) {
-            System.out.println("No buses have been recorded yet.");
-            return;
-        }
-        for (Bus bus : buses) {
-            ConsoleFormatter.printBus(bus);
-        }
+        ConsoleFormatter.printBusTable(busService.getAllBuses());
+        ConsoleFormatter.printDashboard(dashboardService.summarize(busService.getAllBuses()));
     }
 
     private void viewAllMaintenanceRecords() {
@@ -229,5 +229,16 @@ public class ConsoleMenu {
 
     private void printResult(OperationResult result) {
         System.out.println(result.getMessage());
+    }
+
+    private void searchBuses(Scanner input) {
+        System.out.print("Search by ID, make, model, status, or fuel type: ");
+        String query = input.nextLine().trim();
+        List<Bus> matches = busService.searchBuses(query);
+        if (matches.isEmpty()) {
+            System.out.println("No buses matched: " + query);
+            return;
+        }
+        ConsoleFormatter.printBusTable(matches);
     }
 }

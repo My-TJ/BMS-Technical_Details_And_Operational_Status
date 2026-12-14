@@ -1,10 +1,9 @@
 package com.ictuniversity.busmanagement.group2.console;
 
+import java.io.InputStream;
 import java.util.Scanner;
 
-/**
- * Member 3 scaffold: cancellation, repeat-prompt, and Scanner lifecycle behavior.
- */
+/** Owns the shared console input reader. */
 public class ConsoleInputReader implements AutoCloseable {
     private final Scanner input;
 
@@ -12,8 +11,16 @@ public class ConsoleInputReader implements AutoCloseable {
         this.input = new Scanner(System.in);
     }
 
+    public ConsoleInputReader(InputStream inputStream) {
+        this.input = new Scanner(inputStream);
+    }
+
     public Scanner getScanner() {
         return input;
+    }
+
+    public boolean hasNextLine() {
+        return input.hasNextLine();
     }
 
     @Override
