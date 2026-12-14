@@ -121,6 +121,132 @@ public class BusService {
                 : persistence;
     }
 
+    /** Persists a full technical/profile update for an existing bus. */
+    public OperationResult saveUpdatedBus(Bus bus) {
+        if (bus == null || findBus(bus.getBusId()) == null) {
+            return OperationResult.failure("No record found for bus ID: " + (bus == null ? "" : bus.getBusId()));
+        }
+        try {
+            bus.validate();
+        } catch (IllegalArgumentException exception) {
+            return OperationResult.failure(exception.getMessage());
+        }
+        if (!busRepository.save(bus)) {
+            return OperationResult.failure("The bus record could not be updated.");
+        }
+        OperationResult persistence = persistBuses();
+        return persistence.isSuccessful()
+                ? OperationResult.success("Bus details updated successfully.")
+                : persistence;
+    }
+
+    /** Applies a parsed external file import using the requested conflict mode. */
+    public DataImportService.ImportSummary importData(
+            DataImportService.ImportPreview preview,
+            DataImportService.ImportMode mode) {
+        if (preview == null || mode == null) {
+            throw new IllegalArgumentException("Import preview and mode are required.");
+        }
+
+        if (mode == DataImportService.ImportMode.REPLACE) {
+            List<Bus> existingBuses = new ArrayList<>(busRepository.findAll());
+            for (Bus bus : existingBuses) {
+                busRepository.deleteById(bus.getBusId());
+            }
+        }
+
+        int busesAdded = 0;
+        int busesUpdated = 0;
+        int busesSkipped = 0;
+        int stubBusesCreated = 0;
+        int maintenanceAdded = 0;
+        int maintenanceSkipped = 0;
+
+        for (Bus imported : preview.getBuses()) {
+            Bus existing = findBus(imported.getBusId());
+            if (existing == null) {
+                busRepository.save(imported);
+                busesAdded++;
+            } else if (mode == DataImportService.ImportMode.MERGE) {
+                mergeBusFields(existing, imported);
+                busRepository.save(existing);
+                busesUpdated++;
+            } else {
+                busesSkipped++;
+            }
+        }
+
+        for (MaintenanceRecord record : preview.getMaintenanceRecords()) {
+            if (findBus(record.getBusId()) == null) {
+                Bus stub = new Bus(record.getBusId());
+                stub.setOperationalStatus("In Service");
+                stub.setInformationSource("Auto-created from maintenance import");
+                busRepository.save(stub);
+                stubBusesCreated++;
+            }
+            if (isDuplicateMaintenance(record)) {
+                maintenanceSkipped++;
+            } else if (maintenanceRepository.saveMaintenanceRecord(record)) {
+                maintenanceAdded++;
+            } else {
+                maintenanceSkipped++;
+            }
+        }
+
+        OperationResult persistence = persistBuses();
+        if (!persistence.isSuccessful()) {
+            throw new IllegalStateException(persistence.getMessage());
+        }
+
+        return new DataImportService.ImportSummary(
+                busesAdded, busesUpdated, busesSkipped, stubBusesCreated, maintenanceAdded, maintenanceSkipped);
+    }
+
+    private void mergeBusFields(Bus target, Bus source) {
+        if (hasText(source.getMake())) target.setMake(source.getMake());
+        if (hasText(source.getModel())) target.setModel(source.getModel());
+        if (hasText(source.getYear())) target.setYear(source.getYear());
+        if (hasText(source.getFuelType())) target.setFuelType(source.getFuelType());
+        if (hasText(source.getEngineDetails())) target.setEngineDetails(source.getEngineDetails());
+        if (hasText(source.getEnginePower())) target.setEnginePower(source.getEnginePower());
+        if (hasText(source.getEngineTorque())) target.setEngineTorque(source.getEngineTorque());
+        if (hasText(source.getTransmission())) target.setTransmission(source.getTransmission());
+        if (hasText(source.getFuelTankCapacity())) target.setFuelTankCapacity(source.getFuelTankCapacity());
+        if (hasText(source.getFuelConsumption())) target.setFuelConsumption(source.getFuelConsumption());
+        if (hasText(source.getSeatingCapacity())) target.setSeatingCapacity(source.getSeatingCapacity());
+        if (hasText(source.getInformationSource())) target.setInformationSource(source.getInformationSource());
+        if (hasText(source.getVerificationDate())) target.setVerificationDate(source.getVerificationDate());
+        if (hasText(source.getOperationalStatus())) {
+            target.setOperationalStatus(source.getOperationalStatus());
+            if ("In Service".equalsIgnoreCase(source.getOperationalStatus())) {
+                target.setReasonForUnavailability("");
+            } else if (hasText(source.getReasonForUnavailability())) {
+                target.setReasonForUnavailability(source.getReasonForUnavailability());
+            }
+        }
+    }
+
+    private boolean isDuplicateMaintenance(MaintenanceRecord candidate) {
+        for (MaintenanceRecord existing : maintenanceRepository.findMaintenanceByBusId(candidate.getBusId())) {
+            if (safeEqualsIgnoreCase(existing.getMaintenanceDate(), candidate.getMaintenanceDate())
+                    && safeEqualsIgnoreCase(existing.getMaintenanceType(), candidate.getMaintenanceType())
+                    && safeEqualsIgnoreCase(existing.getRepairDescription(), candidate.getRepairDescription())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean safeEqualsIgnoreCase(String a, String b) {
+        String left = a == null ? "" : a.trim();
+        String right = b == null ? "" : b.trim();
+        return left.equalsIgnoreCase(right);
+    }
+
+    private boolean hasText(String value) {
+        return value != null && !value.trim().isEmpty();
+    }
+
     public OperationResult updateOperationalStatus(String busId, String newStatus,
             String reason, String infoSource, String verificationDate) {
         Bus bus = findBus(busId);
@@ -217,18 +343,51 @@ public class BusService {
 
     public List<Bus> searchBuses(String query) {
         if (query == null || query.trim().isEmpty()) return getAllBuses();
-        String normalized = query.trim().toLowerCase();
+        String[] tokens = query.trim().toLowerCase().split("\\s+");
         List<Bus> matches = new ArrayList<>();
         for (Bus bus : busRepository.findAll()) {
-            if (contains(bus.getBusId(), normalized)
-                    || contains(bus.getMake(), normalized)
-                    || contains(bus.getModel(), normalized)
-                    || contains(bus.getOperationalStatus(), normalized)
-                    || contains(bus.getFuelType(), normalized)) {
+            if (matchesAllTokens(tokens,
+                    bus.getBusId(), bus.getMake(), bus.getModel(), bus.getYear(),
+                    bus.getFuelType(), bus.getEngineDetails(), bus.getEnginePower(),
+                    bus.getEngineTorque(), bus.getTransmission(), bus.getFuelTankCapacity(),
+                    bus.getFuelConsumption(), bus.getSeatingCapacity(), bus.getOperationalStatus(),
+                    bus.getReasonForUnavailability(), bus.getInformationSource(),
+                    bus.getVerificationDate())) {
                 matches.add(bus);
             }
         }
         return Collections.unmodifiableList(matches);
+    }
+
+    public List<MaintenanceRecord> searchMaintenance(String query) {
+        if (query == null || query.trim().isEmpty()) return getAllMaintenanceRecords();
+        String[] tokens = query.trim().toLowerCase().split("\\s+");
+        List<MaintenanceRecord> matches = new ArrayList<>();
+        for (MaintenanceRecord record : maintenanceRepository.findAllMaintenanceRecords()) {
+            if (matchesAllTokens(tokens,
+                    record.getBusId(), record.getMaintenanceDate(), record.getMaintenanceType(),
+                    record.getRepairDescription(), record.getPartsReplaced(),
+                    record.getDowntime(), record.getInformationSource())) {
+                matches.add(record);
+            }
+        }
+        return Collections.unmodifiableList(matches);
+    }
+
+    private boolean matchesAllTokens(String[] tokens, String... fields) {
+        for (String token : tokens) {
+            boolean matchedToken = false;
+            for (String field : fields) {
+                if (contains(field, token)) {
+                    matchedToken = true;
+                    break;
+                }
+            }
+            if (!matchedToken) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public List<Bus> getAllBuses() {

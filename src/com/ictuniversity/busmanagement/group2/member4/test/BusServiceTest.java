@@ -33,10 +33,15 @@ public class BusServiceTest {
 
         if (service.findBus("bus-test-01") == null) throw new AssertionError("Case-insensitive search failed");
         if (!service.searchBuses("coaster").contains(bus)) throw new AssertionError("Combined search failed");
+        if (!service.searchBuses("toyota coaster").contains(bus)) throw new AssertionError("Multi-keyword search failed");
+        if (!service.searchBuses("nonexistent").isEmpty()) throw new AssertionError("Unexpected search hit");
 
         OperationResult status = service.updateOperationalStatus(
                 "BUS-TEST-01", "Out of Service", "Engine inspection", null, null);
         if (!status.isSuccessful()) throw new AssertionError(status.getMessage());
+        if (!service.searchBuses("engine inspection").contains(bus)) {
+            throw new AssertionError("Reason search failed");
+        }
 
         Files.deleteIfExists(temp);
     }

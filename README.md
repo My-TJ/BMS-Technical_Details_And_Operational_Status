@@ -412,16 +412,18 @@ A custom filename can be entered for either export. Press Enter to use the displ
 
 ## Flexible User-Controlled Spreadsheet Export
 
-From the main menu, choose **11. Export Data to Spreadsheet**.
+From the main menu, choose **12. Export Data to Spreadsheet** (or press `E` directly from **3. Search Buses & Maintenance (Inspect / Export)**).
 
 The user controls each part of the export:
 
-1. Choose buses, maintenance records, or both datasets.
-2. Choose CSV or Excel-compatible XML spreadsheet format.
-3. Optionally filter by a field and matching text. For example, filter Fuel Type by `Diesel`.
-4. Choose the sort field and ascending or descending order.
-5. Enter field numbers in the exact order required. For example, `5,1,13` exports Fuel Type, Bus ID, and Operational Status in that order. Leave the prompt blank to export every field.
-6. Enter a custom filename or accept the displayed default.
+1. **Search or use all records**: Search by keyword(s) across all bus and maintenance fields (e.g. `toyota diesel`, `oil`), or export from all records.
+2. **Choose dataset**: Export buses, maintenance records, or both datasets.
+3. **Choose format**: CSV (`exports/buses.csv` / `exports/maintenance.csv`) or Excel-compatible XML (`exports/buses.xml` / `exports/maintenance.xml`).
+4. **Select specific rows**: Enter row numbers or ranges (e.g. `1,3` or `1-2`) to export only the records you decided on, or leave blank to export all matched records.
+5. **Select & order fields**: Enter field numbers in the exact order required (e.g. `5,1,13` exports Fuel Type, Bus ID, and Operational Status in that order), or leave blank to export every field.
+6. **Custom filename**: Enter a custom filename or accept the displayed default. The exporter creates the `exports/` directory automatically.
 
-CSV exports default to `exports/buses.csv` or `exports/maintenance.csv`. Excel-compatible exports default to `exports/buses.xml` or `exports/maintenance.xml`. The exporter creates the `exports/` directory automatically.
+## Data Import (CSV / JSON)
+
+`DataImportService` supports importing bus and maintenance records from CSV or JSON files, validating records and skipping duplicates/invalid entries while reporting import summaries.
 

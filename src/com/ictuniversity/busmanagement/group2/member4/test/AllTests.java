@@ -7,6 +7,7 @@ public class AllTests {
         BusServiceTest.testCase();
         JsonDataStoreTest.testCase();
         MaintenanceServiceTest.testCase();
+        DataImportServiceTest.testCase();
         System.out.println("All Member 4 tests passed.");
     }
 }

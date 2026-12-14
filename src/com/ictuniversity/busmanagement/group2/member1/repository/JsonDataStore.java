@@ -45,21 +45,55 @@ public class JsonDataStore implements DataStore, BusRepository, MaintenanceRepos
         }
 
         String json = new String(Files.readAllBytes(dataFile), StandardCharsets.UTF_8);
+        parseJsonInto(json, buses, maintenanceRecords);
+        migrationService.migrate(buses);
+        return Collections.unmodifiableList(new ArrayList<>(buses));
+    }
+
+    /** Parses a buses.json-compatible payload into the provided target lists. */
+    public void parseJsonInto(String json, List<Bus> targetBuses, List<MaintenanceRecord> targetRecords) {
+        if (json == null || json.trim().isEmpty()) {
+            return;
+        }
         Object parsed = new JsonParser(json).parse();
         if (parsed instanceof Map) {
-            Object busValues = ((Map<?, ?>) parsed).get("buses");
+            Map<?, ?> root = (Map<?, ?>) parsed;
+            Object busValues = root.get("buses");
             if (busValues instanceof List) {
                 for (Object value : (List<?>) busValues) {
                     if (value instanceof Map) {
-                        Bus bus = busFromMap((Map<?, ?>) value);
-                        buses.add(bus);
-                        loadMaintenanceFromMap((Map<?, ?>) value);
+                        Map<?, ?> busMap = (Map<?, ?>) value;
+                        targetBuses.add(busFromMap(busMap));
+                        extractMaintenanceFromMap(busMap, targetRecords);
+                    }
+                }
+            } else if (root.containsKey("busId")) {
+                targetBuses.add(busFromMap(root));
+                extractMaintenanceFromMap(root, targetRecords);
+            }
+            Object topLevelMaintenance = root.get("maintenanceRecords");
+            if (topLevelMaintenance instanceof List) {
+                for (Object value : (List<?>) topLevelMaintenance) {
+                    if (value instanceof Map) {
+                        MaintenanceRecord record = maintenanceFromMap((Map<?, ?>) value, "");
+                        if (!record.getBusId().isEmpty()) {
+                            targetRecords.add(record);
+                        }
+                    }
+                }
+            }
+        } else if (parsed instanceof List) {
+            for (Object value : (List<?>) parsed) {
+                if (value instanceof Map) {
+                    Map<?, ?> busMap = (Map<?, ?>) value;
+                    if (busMap.containsKey("busId")) {
+                        targetBuses.add(busFromMap(busMap));
+                        extractMaintenanceFromMap(busMap, targetRecords);
                     }
                 }
             }
         }
-        migrationService.migrate(buses);
-        return Collections.unmodifiableList(new ArrayList<>(buses));
+        migrationService.migrate(targetBuses);
     }
 
     @Override
@@ -162,23 +196,25 @@ public class JsonDataStore implements DataStore, BusRepository, MaintenanceRepos
                 record.getBusId().equalsIgnoreCase(busId.trim()));
     }
 
-    private void loadMaintenanceFromMap(Map<?, ?> busMap) {
+    private void extractMaintenanceFromMap(Map<?, ?> busMap, List<MaintenanceRecord> targetRecords) {
         Object records = busMap.get("maintenanceRecords");
         if (!(records instanceof List)) return;
-        Object busId = busMap.get("busId");
+        String fallbackBusId = string(busMap.get("busId"), "");
         for (Object value : (List<?>) records) {
             if (!(value instanceof Map)) continue;
-            Map<?, ?> map = (Map<?, ?>) value;
-            MaintenanceRecord record = new MaintenanceRecord(
-                    string(map.get("busId"), string(busId, "")),
-                    string(map.get("maintenanceDate"), ""),
-                    string(map.get("maintenanceType"), ""),
-                    string(map.get("repairDescription"), ""),
-                    string(map.get("partsReplaced"), ""),
-                    string(map.get("downtime"), ""),
-                    string(map.get("informationSource"), ""));
-            maintenanceRecords.add(record);
+            targetRecords.add(maintenanceFromMap((Map<?, ?>) value, fallbackBusId));
         }
+    }
+
+    private MaintenanceRecord maintenanceFromMap(Map<?, ?> map, String fallbackBusId) {
+        return new MaintenanceRecord(
+                string(map.get("busId"), fallbackBusId),
+                string(map.get("maintenanceDate"), ""),
+                string(map.get("maintenanceType"), ""),
+                string(map.get("repairDescription"), ""),
+                string(map.get("partsReplaced"), ""),
+                string(map.get("downtime"), ""),
+                string(map.get("informationSource"), ""));
     }
 
     private Bus busFromMap(Map<?, ?> map) {
