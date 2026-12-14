@@ -69,6 +69,14 @@ public class ReportService {
         return exporter.exportMaintenance(records, destination);
     }
 
+    public Path exportBuses(List<Bus> buses, Path destination, List<String> fields) throws Exception {
+        return exporter.exportBuses(buses, destination, fields);
+    }
+
+    public Path exportMaintenance(List<MaintenanceRecord> records, Path destination, List<String> fields) throws Exception {
+        return exporter.exportMaintenance(records, destination, fields);
+    }
+
     private String value(String value) {
         return value == null || value.trim().isEmpty() ? "Pending confirmation" : value.trim();
     }

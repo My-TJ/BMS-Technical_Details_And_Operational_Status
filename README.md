@@ -318,6 +318,16 @@ Verification Date: [DD/MM/YYYY]
     not be committed to the repository. Add `/build/` to `.gitignore` to
     exclude it from Git tracking.
 
+## Back and Cancel Navigation
+
+Every submenu and prompt supports returning to the previous menu:
+
+- Enter `back`, `cancel`, or `0` at a prompt
+- Use the displayed `0. Back` option in numeric submenus
+- Pressing Enter at a text prompt normally uses a default only where a default is shown
+
+A canceled operation does not save changes. The application returns to the menu that opened the operation.
+
 ## Member Build Scripts
 
 Each member has a dedicated build script inside their source folder:
@@ -389,4 +399,29 @@ On Windows, run `build.bat` to compile every source file under `src/` and create
 ``` text
 build.bat
 ```
+
+## CSV Data Export
+
+From the main menu, choose **11. Export Data to CSV**. The export submenu can write:
+
+- All buses to `exports/buses.csv`
+- Maintenance records to `exports/maintenance.csv`
+- Both datasets together
+
+A custom filename can be entered for either export. Press Enter to use the displayed default path. The exporter creates the `exports/` directory automatically and safely escapes CSV values containing commas or quotes.
+
+## Flexible User-Controlled Spreadsheet Export
+
+From the main menu, choose **11. Export Data to Spreadsheet**.
+
+The user controls each part of the export:
+
+1. Choose buses, maintenance records, or both datasets.
+2. Choose CSV or Excel-compatible XML spreadsheet format.
+3. Optionally filter by a field and matching text. For example, filter Fuel Type by `Diesel`.
+4. Choose the sort field and ascending or descending order.
+5. Enter field numbers in the exact order required. For example, `5,1,13` exports Fuel Type, Bus ID, and Operational Status in that order. Leave the prompt blank to export every field.
+6. Enter a custom filename or accept the displayed default.
+
+CSV exports default to `exports/buses.csv` or `exports/maintenance.csv`. Excel-compatible exports default to `exports/buses.xml` or `exports/maintenance.xml`. The exporter creates the `exports/` directory automatically.
 

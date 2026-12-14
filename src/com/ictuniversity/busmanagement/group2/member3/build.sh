@@ -12,7 +12,7 @@ mkdir -p "$BUILD_DIR"
 
 PROJECT_MEMBER_ROOT="$SOURCE_DIR/com/ictuniversity/busmanagement/group2"
 
-find "$PROJECT_MEMBER_ROOT/member1" "$PROJECT_MEMBER_ROOT/member2" "$SCRIPT_DIR" -name "*.java" -print0 | xargs -0 javac -sourcepath "$SOURCE_DIR" -d "$BUILD_DIR"
+find "$PROJECT_MEMBER_ROOT/member1" "$PROJECT_MEMBER_ROOT/member2" "$PROJECT_MEMBER_ROOT/member4/report" "$SCRIPT_DIR" -name "*.java" -print0 | xargs -0 javac -sourcepath "$SOURCE_DIR" -d "$BUILD_DIR"
 
 jar cfe "$JAR_FILE" com.ictuniversity.busmanagement.group2.Main -C "$BUILD_DIR" com/ictuniversity/busmanagement/group2
 
