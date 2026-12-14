@@ -15,12 +15,14 @@ import java.util.List;
 public class BusService {
     private final BusRepository busRepository;
     private final MaintenanceRepository maintenanceRepository;
+    private final BusQueryService queryService;
 
     /** Creates a {@link BusService} backed by the default {@link JsonDataStore}. */
     public BusService() {
         JsonDataStore dataStore = new JsonDataStore();
         this.busRepository = dataStore;
         this.maintenanceRepository = dataStore;
+        this.queryService = new BusQueryService(busRepository, maintenanceRepository);
         loadFromRepositories();
     }
 
@@ -34,6 +36,7 @@ public class BusService {
                       MaintenanceRepository maintenanceRepository) {
         this.busRepository = busRepository;
         this.maintenanceRepository = maintenanceRepository;
+        this.queryService = new BusQueryService(busRepository, maintenanceRepository);
     }
 
     /** Populates sample preloaded buses if the bus repository is currently empty. */
@@ -420,7 +423,6 @@ public class BusService {
         }
         return persistMaintenance();
     }
-
     /**
      * Searches buses by space-separated keywords across all bus fields.
      *
@@ -428,21 +430,7 @@ public class BusService {
      * @return list of matching buses
      */
     public List<Bus> searchBuses(String query) {
-        if (query == null || query.trim().isEmpty()) return getAllBuses();
-        String[] tokens = query.trim().toLowerCase().split("\\s+");
-        List<Bus> matches = new ArrayList<>();
-        for (Bus bus : busRepository.findAll()) {
-            if (matchesAllTokens(tokens,
-                    bus.getBusId(), bus.getMake(), bus.getModel(), bus.getYear(),
-                    bus.getFuelType(), bus.getEngineDetails(), bus.getEnginePower(),
-                    bus.getEngineTorque(), bus.getTransmission(), bus.getFuelTankCapacity(),
-                    bus.getFuelConsumption(), bus.getSeatingCapacity(), bus.getOperationalStatus(),
-                    bus.getReasonForUnavailability(), bus.getInformationSource(),
-                    bus.getVerificationDate())) {
-                matches.add(bus);
-            }
-        }
-        return Collections.unmodifiableList(matches);
+        return queryService.searchBuses(query);
     }
 
     /**
@@ -452,34 +440,7 @@ public class BusService {
      * @return list of matching maintenance records
      */
     public List<MaintenanceRecord> searchMaintenance(String query) {
-        if (query == null || query.trim().isEmpty()) return getAllMaintenanceRecords();
-        String[] tokens = query.trim().toLowerCase().split("\\s+");
-        List<MaintenanceRecord> matches = new ArrayList<>();
-        for (MaintenanceRecord record : maintenanceRepository.findAllMaintenanceRecords()) {
-            if (matchesAllTokens(tokens,
-                    record.getBusId(), record.getMaintenanceDate(), record.getMaintenanceType(),
-                    record.getRepairDescription(), record.getPartsReplaced(),
-                    record.getDowntime(), record.getInformationSource())) {
-                matches.add(record);
-            }
-        }
-        return Collections.unmodifiableList(matches);
-    }
-
-    private boolean matchesAllTokens(String[] tokens, String... fields) {
-        for (String token : tokens) {
-            boolean matchedToken = false;
-            for (String field : fields) {
-                if (contains(field, token)) {
-                    matchedToken = true;
-                    break;
-                }
-            }
-            if (!matchedToken) {
-                return false;
-            }
-        }
-        return true;
+        return queryService.searchMaintenance(query);
     }
 
     /**
@@ -560,7 +521,6 @@ public class BusService {
         }
         return OperationResult.success("Maintenance information saved successfully.");
     }
-
     /**
      * Filters and sorts buses by the specified field and order.
      *
@@ -571,48 +531,7 @@ public class BusService {
      * @return filtered and sorted list of buses
      */
     public List<Bus> filterAndSortBuses(String field, String value, String sortField, boolean ascending) {
-        List<Bus> filtered = new ArrayList<>();
-        String normalizedValue = value == null ? "" : value.trim().toLowerCase();
-
-        for (Bus bus : busRepository.findAll()) {
-            if (!normalizedValue.isEmpty()) {
-                String candidate;
-                if ("Make".equalsIgnoreCase(field)) candidate = bus.getMake();
-                else if ("Model".equalsIgnoreCase(field)) candidate = bus.getModel();
-                else if ("Fuel Type".equalsIgnoreCase(field)) candidate = bus.getFuelType();
-                else if ("Operational Status".equalsIgnoreCase(field)) candidate = bus.getOperationalStatus();
-                else if ("Year".equalsIgnoreCase(field)) candidate = bus.getYear();
-                else candidate = bus.getBusId();
-
-                if (candidate == null || !candidate.toLowerCase().contains(normalizedValue)) continue;
-            }
-            filtered.add(bus);
-        }
-
-        final String normalizedSort = sortField == null ? "Bus ID" : sortField;
-        Collections.sort(filtered, (left, right) -> {
-            int comparison = compareBusField(left, right, normalizedSort);
-            return ascending ? comparison : -comparison;
-        });
-        return Collections.unmodifiableList(filtered);
-    }
-
-    private int compareBusField(Bus left, Bus right, String field) {
-        return busField(left, field).compareToIgnoreCase(busField(right, field));
-    }
-
-    private String busField(Bus bus, String field) {
-        if ("Make".equalsIgnoreCase(field)) return value(bus.getMake());
-        if ("Model".equalsIgnoreCase(field)) return value(bus.getModel());
-        if ("Fuel Type".equalsIgnoreCase(field)) return value(bus.getFuelType());
-        if ("Operational Status".equalsIgnoreCase(field)) return value(bus.getOperationalStatus());
-        if ("Year".equalsIgnoreCase(field)) return value(bus.getYear());
-        if ("Seating Capacity".equalsIgnoreCase(field)) return value(bus.getSeatingCapacity());
-        return value(bus.getBusId());
-    }
-
-    private String value(String value) {
-        return value == null ? "" : value.trim();
+        return queryService.filterAndSortBuses(field, value, sortField, ascending);
     }
 
     /**
@@ -625,36 +544,7 @@ public class BusService {
      * @return filtered and sorted list of maintenance records
      */
     public List<MaintenanceRecord> filterAndSortMaintenance(String field, String value,
-                                                               String sortField, boolean ascending) {
-        List<MaintenanceRecord> filtered = new ArrayList<>();
-        String normalizedValue = value == null ? "" : value.trim().toLowerCase();
-
-        for (MaintenanceRecord record : maintenanceRepository.findAllMaintenanceRecords()) {
-            if (!normalizedValue.isEmpty()) {
-                String candidate;
-                if ("Maintenance Date".equalsIgnoreCase(field)) candidate = record.getMaintenanceDate();
-                else if ("Maintenance Type".equalsIgnoreCase(field)) candidate = record.getMaintenanceType();
-                else if ("Repair Description".equalsIgnoreCase(field)) candidate = record.getRepairDescription();
-                else candidate = record.getBusId();
-                if (candidate == null || !candidate.toLowerCase().contains(normalizedValue)) continue;
-            }
-            filtered.add(record);
-        }
-
-        final String normalizedSort = sortField == null ? "Maintenance Date" : sortField;
-        Collections.sort(filtered, (left, right) -> {
-            int comparison = maintenanceField(left, normalizedSort)
-                    .compareToIgnoreCase(maintenanceField(right, normalizedSort));
-            return ascending ? comparison : -comparison;
-        });
-        return Collections.unmodifiableList(filtered);
-    }
-
-    private String maintenanceField(MaintenanceRecord record, String field) {
-        if ("Bus ID".equalsIgnoreCase(field)) return value(record.getBusId());
-        if ("Maintenance Type".equalsIgnoreCase(field)) return value(record.getMaintenanceType());
-        if ("Repair Description".equalsIgnoreCase(field)) return value(record.getRepairDescription());
-        if ("Downtime".equalsIgnoreCase(field)) return value(record.getDowntime());
-        return value(record.getMaintenanceDate());
+                                                              String sortField, boolean ascending) {
+        return queryService.filterAndSortMaintenance(field, value, sortField, ascending);
     }
 }

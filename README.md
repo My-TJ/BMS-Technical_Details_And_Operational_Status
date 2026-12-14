@@ -427,3 +427,10 @@ The user controls each part of the export:
 
 `DataImportService` supports importing bus and maintenance records from CSV or JSON files, validating records and skipping duplicates/invalid entries while reporting import summaries.
 
+## Modular Architecture & Javadoc
+
+- `BusQueryService` handles keyword search, field filtering, and sorting.
+- `JsonParser` handles low-level JSON parsing for `JsonDataStore`.
+- `ImportWizard` and `ExportWizard` handle the interactive console import and export workflows.
+- Full Javadoc HTML documentation is generated in `doc/index.html`.
+
